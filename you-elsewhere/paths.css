@@ -41,3 +41,15 @@
 .intro:has(#paths){align-items:start}
 .twomap{margin-block:auto}
 @media(min-width:800px){.intro:has(#paths) h1{font-size:clamp(30px,3vw,49px)}.intro .lede{font-size:16px}.intro .pathfield{margin:7px 0}.intro .prefs{margin:10px 0;gap:6px}}
+
+.mapPick,.room{display:block;position:relative;aspect-ratio:1240/872;overflow:hidden;width:100%;border:0;padding:0;border-radius:18px}
+.worlds article .mapPick img,.room img{position:absolute;top:-7.8%;left:0;width:134.84%;max-width:none;height:auto}
+.mapPick:hover{outline:3px solid #547c5c}
+.studio{display:grid;grid-template-columns:3fr 1fr;gap:22px;align-items:center;margin:auto;padding:24px}
+.studio section{padding:18px;background:#fffdf7;border-radius:20px}
+.studio li{padding:6px}
+.studio .now{background:#e0ebda;border-radius:8px;font-weight:bold}
+.studio button{width:100%;margin:5px 0}
+.board .pawn{pointer-events:none}
+.board [data-tile=gate] ellipse{stroke:#ffda6b;stroke-width:6}
+@media(max-width:800px){.studio{grid-template-columns:1fr}}

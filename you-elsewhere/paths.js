@@ -1,4 +1,4 @@
-import {job,index,fields,preview,saveKey,noteKey} from './worlds.js';export {job};
+import {job,index,fields,preview,saveKey,noteKey} from './worlds.js?v=32';export {job};
 import {localizeSave,cleanLabel} from './shared-save.js?v=23'
 const lang=globalThis.document?.documentElement?.lang?.startsWith('en')?'en':'zh'
 const en=globalThis.document?.documentElement?.lang?.startsWith('en')??true,t=(a,b)=>en?a:b
@@ -24,12 +24,16 @@ const get=i=>{const raw=JSON.parse(localStorage.getItem(saveKey(i))||'null');ret
 const safe=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
 export function hub(){
 const n=names(),done=[get(0),get(1)]
-return '<main class="intro"><section><p class="eyebrow">'+t('MAYA’S FIRST AUTUMN · SEPTEMBER – NOVEMBER','MAYA 的第一个秋天 · 9 至 11 月')+'</p><h1>'+t('What if you tried<br><em>another kind of life?</em>','如果先试着，<br><em>过另一种生活。</em>')+'</h1><p class="lede">'+t('Type your own paths or tap the gray examples to use them.','自由输入两条路线，或点一下灰色示例直接采用。')+'</p><form id="paths">'+[0,1].map(i=>{const example=i?t('Full-time job','全职工作'):t('Graduate school','读研究生');return '<div class="pathfield"><label for="p'+i+'">'+(i?t('Path B','路线 B'):t('Path A','路线 A'))+'</label><div class="entry"><input id="p'+i+'" required maxlength="45" autocomplete="off" name="p'+i+'" value="'+safe(n[i])+'" placeholder=" "><button class="example" type="button" data-example="'+i+'">'+example+'</button></div></div>'}).join('')+fields()+'<div class="routes">'+(done.some(s=>s?.started)?[0,1].map(i=>'<button type="button" data-path="'+i+'">'+safe(n[i]||t(i?'Job':'Grad school',i?'工作':'读研'))+' · '+(done[i]?.phase==='report'?t('Report','报告'):done[i]?.started?t('Resume','继续'):t('Start','开始'))+'</button>').join(''):'')+'</div></section><div class="twomap"><img src="/Manda/you-elsewhere/assets/berkeley.png" alt="Berkeley"><img src="/Manda/you-elsewhere/assets/sf.png" alt="San Francisco"></div></main>'
+return '<main class="intro"><section><p class="eyebrow">'+t('MAYA’S FIRST AUTUMN · SEPTEMBER – NOVEMBER','MAYA 的第一个秋天 · 9 至 11 月')+'</p><h1>'+t('What if you tried<br><em>another kind of life?</em>','如果先试着，<br><em>过另一种生活。</em>')+'</h1><p class="lede">'+t('Type your own paths or tap the gray examples to use them.','自由输入两条路线，或点一下灰色示例直接采用。')+'</p><form id="paths">'+[0,1].map(i=>{const example=i?t('Full-time job','全职工作'):t('Graduate school','读研究生');return '<div class="pathfield"><label for="p'+i+'">'+(i?t('Path B','路线 B'):t('Path A','路线 A'))+'</label><div class="entry"><input id="p'+i+'" maxlength="45" autocomplete="off" name="p'+i+'" value="'+safe(n[i])+'" placeholder=" "><button class="example" type="button" data-example="'+i+'">'+example+'</button></div></div>'}).join('')+fields()+'<div class="routes">'+(done.some(s=>s?.started)?[0,1].map(i=>'<button class="secondary" type="button" data-path="'+i+'">'+safe(n[i]||t(i?'Job':'Grad school',i?'工作':'读研'))+' · '+(done[i]?.phase==='report'?t('Report','报告'):done[i]?.started?t('Resume','继续'):t('Start','开始'))+'</button>').join(''):'')+'</div></section><div class="twomap"><img src="/Manda/you-elsewhere/assets/inspiration.png" alt=""></div></main>'
 }
 globalThis.document?.addEventListener('submit',e=>{
 if(e.target.id!=='paths')return
 e.preventDefault()
-const n=['p0','p1'].map(k=>e.target.elements[k].value.trim())
+const n=['p0','p1'].map((k,i)=>{
+ const input=e.target.elements[k]
+ input.value=input.value.trim()||e.target.querySelector('[data-example="'+i+'"]').textContent
+ return input.value
+})
 if(n.some(x=>!x)||n[0].toLowerCase()===n[1].toLowerCase())return alert(t('Enter two different paths.','请输入两个不同的方向。'))
 preview(n)
 })
@@ -48,7 +52,7 @@ if(i==='home')sessionStorage.removeItem('mayaRoute')
 else sessionStorage.setItem('mayaRoute',i==='1'?'job':'grad')
 location.reload()
 },true)
-export const home=()=>'<button data-path="home">'+t('My paths','我的路线')+'</button>'
+export const home=()=>'<button class="secondary" data-path="home">'+t('My paths','我的路线')+'</button>'
 export function comparison(){
  const pair=[get(0),get(1)],n=names()
  const missing=pair.findIndex(s=>s?.phase!=='report')
