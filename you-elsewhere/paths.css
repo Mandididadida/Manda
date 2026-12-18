@@ -53,3 +53,9 @@
 .board .pawn{pointer-events:none}
 .board [data-tile=gate] ellipse{stroke:#ffda6b;stroke-width:6}
 @media(max-width:800px){.studio{grid-template-columns:1fr}}
+.recovery{background:#fcf0df;padding:14px;border-radius:16px;color:#633f2e}
+.studio [data-studio=push]{background:#fff9f2;color:#8e3d29;border-color:#d6aa94}
+.studio [data-studio=coffee]{background:#765039}
+.shell.studio{height:auto;overflow:visible}
+#app:has(.studio){overflow-y:auto;display:block}
+#app .shell.studio{height:auto;min-height:0;max-height:none;overflow:visible}

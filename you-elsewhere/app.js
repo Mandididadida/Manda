@@ -1,4 +1,4 @@
-import {studio,stepStudio,taskLink} from './studio.js'
+import {studio,stepStudio,taskLink} from './studio.js?v=33'
 import {world,setting,question,slot,city,art} from './worlds.js?v=32';import {pos,landscape,follow} from './map.js?v=32';
 import {route,job,briefs,jobDesc,pathName,hub,home,comparison} from './paths.js?v=32';
 
