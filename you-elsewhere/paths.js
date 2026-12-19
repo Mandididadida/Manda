@@ -1,3 +1,4 @@
+import {outcomes} from './outcomes.js?v=34'
 import {job,index,fields,preview,saveKey,noteKey} from './worlds.js?v=32';export {job};
 import {localizeSave,cleanLabel} from './shared-save.js?v=23'
 const lang=globalThis.document?.documentElement?.lang?.startsWith('en')?'en':'zh'
@@ -61,7 +62,7 @@ export function comparison(){
  return '<section class="pair">'+back+'<h2>'+t('Two paths, side by side','两条道路的对比')+'</h2><div>'+pair.map((s,i)=>{
  const main=s.works.find(w=>w.kind==='main')
  const row=(label,v)=>'<p><strong>'+label+'</strong><br>'+safe(v||'—')+'</p>'
- return '<article><small>'+t('PATH ','路线 ')+(i?'B':'A')+'</small><h3>'+safe(n[i]||(i?t('Full-time job','全职工作'):t('Graduate school','读研')))+'</h3>'+row(t('Project','项目'),main?.title)+s.main.map((m,j)=>row(en?['September','October','November'][j]:(9+j)+'月',m.title)).join('')+row(t('People','遇见的人'),s.people.map(p=>p.id[0].toUpperCase()+p.id.slice(1)).join(', '))+row(t('Collaborations','合作成果'),s.works.filter(w=>w.kind==='side').map(w=>w.title).join(', '))+row(t('At the end of November','十一月底'),t('Energy ','精力 ')+s.energy+'/8 · '+t('Health ','健康 ')+s.health+'/10 · '+t('Coins ','金币 ')+s.coins)+'<button class="secondary" data-path="'+i+'">'+t('View full report','查看完整报告')+'</button></article>'
+ return '<article><small>'+t('PATH ','路线 ')+(i?'B':'A')+'</small><h3>'+safe(n[i]||(i?t('Full-time job','全职工作'):t('Graduate school','读研')))+'</h3>'+row(t('Main outcome','主线成果'),main?.title)+outcomes(s,i===index?job:!job)+s.main.map((m,j)=>row(en?['September','October','November'][j]:(9+j)+'月',m.title)).join('')+row(t('People','遇见的人'),s.people.map(p=>p.id[0].toUpperCase()+p.id.slice(1)).join(', '))+row(t('At the end of November','十一月底'),t('Energy ','精力 ')+s.energy+'/8 · '+t('Health ','健康 ')+s.health+'/10 · '+t('Coins ','金币 ')+s.coins)+'<button class="secondary" data-path="'+i+'">'+t('View full report','查看完整报告')+'</button></article>'
  }).join('')+'</div><label for="insight">'+t('What would you take from each path?','你想从两条道路中分别带走什么？')+'</label><textarea maxlength="500" id="insight">'+safe(localStorage.getItem(noteKey)||'')+'</textarea></section>'
 }
 globalThis.document?.addEventListener('input',e=>{if(e.target.id==='insight')localStorage.setItem(noteKey,e.target.value)})

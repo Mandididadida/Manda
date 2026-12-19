@@ -59,3 +59,13 @@
 .shell.studio{height:auto;overflow:visible}
 #app:has(.studio){overflow-y:auto;display:block}
 #app .shell.studio{height:auto;min-height:0;max-height:none;overflow:visible}
+.report-body.overview .overview-copy{justify-content:flex-start;gap:10px;min-height:0;overflow:auto;padding-right:6px}
+.outcomes{font-size:14px;line-height:1.45;margin:8px 0;color:#243f35}
+.outcomes h3,.pair .outcomes h3{font-size:18px;margin:0 0 10px}
+.effort{display:flex;gap:7px;flex-wrap:wrap}
+.effort b{background:#fff9e9;border:1px solid #d5c6a2;border-radius:14px;padding:4px 9px;font-size:13px}
+.outrow{display:grid;grid-template-columns:32% 1fr;gap:10px;padding:10px 0;border-bottom:1px solid #21423226}
+.effort-log{padding:12px 0}
+.effort-log div{margin-top:6px;padding-left:10px;border-left:3px solid #b78251}
+@media(max-width:760px){.report-body.overview .overview-copy{overflow:visible;flex:none}.outrow{grid-template-columns:1fr;gap:3px}}
+#app:has(.compare-view){overflow-y:auto;display:block}

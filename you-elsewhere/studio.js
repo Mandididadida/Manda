@@ -11,10 +11,10 @@ export function taskLink(s){
 const locked=s=>s.sickMonth===s.month
 const available=s=>s.energy===0&&s.coins>=1&&s.time>=1&&s.coffeeMonth!==s.month&&!locked(s)
 const log=(s,text)=>s.log.push({month:s.month,text})
-function finishStep(s,job){
+function finishStep(s,job,effort='regular'){
  const i=s.stage||0
  s.stage=i+1
- log(s,name(s,job)+' · '+stages[i]+' ✓')
+ s.log.push({month:s.month,text:name(s,job)+' · '+stages[i]+' ✓',series:s.edition||0,step:i+1,effort})
 }
 export function stepStudio(s,action,job){
  const n=s.stage||0
@@ -24,7 +24,7 @@ export function stepStudio(s,action,job){
  // Debt stays separate from spendable energy. Only recovery can close this event.
  if(s.debt){
   if(action==='push'&&s.debt===1&&n<5){
-   finishStep(s,job)
+   finishStep(s,job,'push')
    s.debt=2
    s.sickMonth=s.month
    s.health=Math.max(0,s.health-2)
@@ -48,7 +48,7 @@ export function stepStudio(s,action,job){
   s.time-- // Reserve recovery immediately, even in November.
   s.debt=1
   log(s,t('Coffee bought one extra step. Spent 1 coin and reserved 1 extra time for rest.','咖啡透支一步，支付 1 金币，预留 1 格空余时间休养。'))
-  finishStep(s,job)
+  finishStep(s,job,'coffee')
   return
  }
  if(action!=='advance'||s.energy<1)return
