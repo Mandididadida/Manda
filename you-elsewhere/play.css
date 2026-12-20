@@ -1,0 +1,37 @@
+body:has(.game-shell,.workroom) #app{height:100dvh;display:block;overflow:hidden}
+#app:has(.game-shell,.workroom)>header{position:absolute;top:0;right:0;background:none;border:0;width:auto;z-index:8;padding:8px;box-shadow:none}
+#app:has(.game-shell,.workroom)>header .brand,#app:has(.game-shell,.workroom)>header .tag{display:none}
+#app:has(.game-shell,.workroom) .header-right{background:#fff5dbef;border-radius:32px;padding:4px;gap:4px;zoom:.82}
+#app .game-shell,#app .game-shell .board-stage,.workroom{position:fixed;inset:0;height:100dvh;width:100%;max-width:none;max-height:none;margin:0;padding:0;display:block;border:0;border-radius:0;overflow:hidden;background:#20392f}
+.game-shell :is(.board-status,.footer-note,.board-caption,.legend,.control-copy){display:none!important}
+#app .game-shell :is(.layout,.board-panel,.layout>section,.board-footer){display:contents}
+#app .game-shell .topline{position:absolute;top:12px;left:12px;z-index:3;display:flex;gap:2vw;align-items:center}
+#app .game-shell .topline>div:first-child,#app .game-shell .stat,.worktitle,.workactions p,.manual,#app .game-shell .cam{background:linear-gradient(#fffced,#ffe7bb);color:#234436;border:2px solid #ca934d;border-radius:35px;box-shadow:inset 0 0 0 2px #fff5d0,0 4px 9px #39210e55;padding:10px 18px}
+.game-shell .topline h1,.game-shell .stat span{display:none}
+#app .game-shell .season-label{font-size:14px;margin:0;color:#254c39}
+#app .game-shell .stats{display:flex;gap:8px}
+#app .game-shell .stat{min-width:0;width:auto;display:block;padding:9px 14px}
+#app .game-shell .stat b{font:700 19px Georgia}
+.game-shell .stat:nth-child(4) b:before{content:'⌛ '}
+#app .game-shell .board-actions,.workactions{position:absolute;bottom:3%;right:2%;display:flex;gap:14px;width:auto;background:none;padding:0;align-items:center;z-index:3}
+#app .board-actions button,.workactions button{border-radius:44px;border:3px solid #efc17a;padding:14px 26px;box-shadow:0 4px 0 #664322;font-size:19px}
+#app .board-actions .primary,.workactions .primary{background:linear-gradient(#345d47,#153626);color:#fff6df;font:bold 24px Georgia}
+#app .game-shell .cam{left:2%;bottom:3%;top:auto;right:auto;width:auto;height:auto;font-size:24px}
+#app .game-shell .manual{position:absolute;right:8px;top:24%;z-index:4;background:#234435;color:#ffedbc;border-radius:10px;padding:14px;font-weight:bold}
+#app .game-shell .sidebar{display:none}
+#app .game-shell.opened .sidebar{display:block;position:absolute;right:12px;top:10%;width:min(400px,94%);height:85%;overflow:auto;z-index:6;background:#fffaec;border:5px solid #755435;border-radius:20px;padding:12px}
+.opened .sidebar>button{padding:8px;margin-bottom:8px;border-radius:20px;background:#224335;color:white}
+.game-shell .mapHint:not([hidden]){top:14%;z-index:3}
+.workroom svg{width:100%;height:100%}
+.worktitle{position:absolute;top:12px;left:12px;font-weight:bold}
+.workactions{max-width:93%;justify-content:flex-end;flex-wrap:wrap;max-height:50%;overflow:auto;padding:6px}
+.workactions p{margin:0;max-width:480px}
+.workactions .recovery{background:#fffaed;padding:16px;border-radius:18px}
+@media(max-width:1250px){#app .game-shell .topline,.worktitle{zoom:.8;top:72px}}
+@media(max-width:750px){#app .game-shell .topline{flex-direction:column;align-items:start;gap:4px}#app .game-shell .board-actions,.workactions{zoom:.72;max-width:75%;flex-wrap:wrap}#app .game-shell .manual{top:26%;padding:6px}.worktitle{font-size:12px}}
+.game-shell .stat.energy b:before{content:'ϟ ';color:#637b34}
+.game-shell .stat.health b:before{content:'♥ ';color:#bc462d}
+.game-shell .topline>div:first-child{display:flex;align-items:center;gap:10px}
+.game-shell .topline>div:first-child:before{content:'';width:48px;height:48px;border-radius:100%;margin:-9px 0 -9px -16px;background:#e8b667 url(assets/maya-comic.png) center 2%/185% auto no-repeat;border:2px solid #a86d26}
+.game-shell .season-label{max-width:26vw;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+@media(max-width:750px){.game-shell .season-label{max-width:75vw}#app .game-shell .stat{padding:7px 10px}}

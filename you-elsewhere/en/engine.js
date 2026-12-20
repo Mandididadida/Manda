@@ -1,4 +1,4 @@
-import {world,setting,personalize} from '../worlds.js?v=32';import {spaces,exit} from '../map.js?v=35';
+import {world,setting,personalize} from '../worlds.js?v=32';import {spaces,exit} from '../map.js?v=38';
 import {job,tasks} from '../paths.js?v=34';
 export const PEOPLE = [
  {id:'alex',name:'Alex',role:'Renewable energy coordinator',color:'#cf773e',mark:'A',bio:'He turns energy data into information residents can understand. Communication matters to him as much as technology.',invite:'Community energy guide',message:'Your guide got people to stop and ask questions. Thank you.'},
@@ -9,7 +9,7 @@ export const PEOPLE = [
 ];
 export const TILES=spaces;
 export const INNER=world?['deep','opportunity','special']:['opportunity','deep','special','opportunity'];
-export const TILE_LABEL={daily:'Coin',meet:'Meet',connect:'Connect',rest:'Rest',project:'Project',gate:'Studio',special:'Surprise',opportunity:'Opportunity',deep:'Connect further'};
+export const TILE_LABEL={exit:'Studio exit',daily:'Coin',meet:'Meet',connect:'Connect',rest:'Rest',project:'Project',gate:'Studio',special:'Surprise',opportunity:'Opportunity',deep:'Connect further'};
 export const TOPICS=job?Object.fromEntries(tasks.map(o=>[o.id,o.title])):{waste:'Circular campus',sound:'Campus in sound',welcome:'New here'};
 export const METHODS=job?Object.fromEntries(tasks.map(o=>[o.id,o.title])):{test:'Interviews and exploration',polish:'Visual inspiration',reduce:'One focused question'};
 export const FORMATS=job?Object.fromEntries(tasks.map(o=>[o.id,o.title])):{digital:'Digital moodboard',print:'Process display',small:'Early findings'};
@@ -44,7 +44,7 @@ export function options(s){
  if(type==='welcome'||type==='meet')return [{id:'keep',title:'Keep in touch',desc:'Add to contacts. All three hearts stay empty.',e:0,t:0,c:0},{id:'pass',title:'Say a friendly goodbye',desc:'Focus on your own plans for now.',e:0,t:0,c:0}];
  if(type==='connect'||type==='deep')return [...s.people.filter(p=>p.hearts<3&& (p.active||s.people.filter(x=>x.active).length<3)).map(p=>({id:p.id,title:`Contact ${PEOPLE.find(x=>x.id===p.id).name}`,desc:`${'♥'.repeat(p.hearts)}${'♡'.repeat(3-p.hearts)} · Light up the next heart`,e:1,t:1,c:0})),{id:'skip',title:'Sort out your thoughts',desc:'Restore 1 Energy without advancing a relationship.',e:0,t:0,c:0}];
  if(type==='rest')return [{id:'quiet',title:'Slow down on your own',desc:'Restore 2 Energy. Use 1 Time.',e:0,t:1,c:0},{id:'friends',title:'Relax with friends',desc:'Restore 1 Energy and hear an everyday update. Hearts do not increase automatically.',e:0,t:1,c:0},{id:'party',title:'Go to an open meetup',desc:'Use 1 Energy and 1 Time to meet someone from a random field.',e:1,t:1,c:0},{id:'skip',title:'Leave some room',desc:'Keep your resources and carry on with your plans.',e:0,t:0,c:0}];
- if(type==='gate')return [{id:'enter',title:'Enter studio',desc:'Save and return to this square anytime.',e:0,t:0,c:0},{id:'stay',title:'Stay outside',desc:'Keep following the main route.',e:0,t:0,c:0}];
+ if(type==='gate')return [{id:'enter',title:'Enter studio',desc:'Leave through the blue exit anytime.',e:0,t:0,c:0},{id:'stay',title:'Stay outside',desc:'Keep following the main route.',e:0,t:0,c:0}];
  if(type==='project'||type==='opportunity')return [...s.people.filter(p=>p.hearts>=1&&!s.projects.some(x=>x.person===p.id)).map(p=>({id:p.id,title:PEOPLE.find(x=>x.id===p.id).invite,desc:'Accept now. A trial takes 1 Time and 2 Energy; completing it earns 2 coins.',e:0,t:0,c:0})),{id:'prepare',title:'Organize your exploration notes',desc:'Restore 1 Energy without taking on a new project.',e:0,t:0,c:0}];
  if(job&&type==='daily')return [{id:'task',title:'Review a teammate’s mockup',desc:'Earn 2 coins.',e:1,t:1,c:0},{id:'walk',title:'Walk after lunch',desc:'Recover 1 energy.',e:0,t:1,c:0},{id:'skip',title:'Keep the afternoon free',desc:'',e:0,t:0,c:0}];
  if(type==='special')return s.pending.variant===0?[{id:'save',title:'Save the surprise prize',desc:'Win a small event raffle prize: gain 2 coins.',e:0,t:0,c:0},{id:'treat',title:'Treat yourself with the prize',desc:'Restore 2 Energy instead of gaining coins.',e:0,t:0,c:0}]:[{id:'borrow',title:'Borrow studio equipment',desc:'Your equipment broke. Use 1 Time to find a solution.',e:0,t:1,c:0},{id:'repair',title:'Pay for a repair',desc:'Spend 1 coin and save your time.',e:0,t:0,c:1},{id:'adapt',title:'Try a tool-free approach',desc:'Use 1 Energy to adapt your plan.',e:1,t:0,c:0},{id:'defer',title:'Set it aside for now',desc:'Leave this for now. Your completed main task is unaffected.',e:0,t:0,c:0}];
@@ -88,6 +88,7 @@ export function act(input,action){const s=copy(input);const {type,id}=action;
   const die=random(s.seed,`dice-${s.month}`,6)+1;s.lastDie=die;s.moved=true;
   const steps=movementPath(s,die);const end=steps.at(-1);if(s.ring==='inner'&&end.ring==='outer'){meet(s,newPerson(s,`exit-${s.month}`));note(s,'Left Opportunity Path with a new contact.');}s.ring=end.ring;s.pos=end.pos;
   const tile=s.ring==='inner'?INNER[s.pos]:TILES[s.pos];
+  if(tile==='exit'){s.phase='ready';s.pending=null;return s}
   if(tile==='daily'){gain(s,0,1);s.phase='ready';s.pending=null;note(s,'Coin collected · +1');return s}
   s.pending={type:tile,person:tile==='meet'?newPerson(s,`meet-${s.month}`):null,variant:random(s.seed,`event-${s.month}`,2)};s.phase='event';note(s,`Rolled ${die} and landed on ${TILE_LABEL[tile]}.`);
  }

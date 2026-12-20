@@ -1,3 +1,4 @@
+import {entry,exit} from './map.js?v=38'
 const en=document.documentElement.lang.startsWith('en')
 const t=(a,b)=>en?a:b
 const stages=t(['Sketch the idea','Plan the work','Build a prototype','Test with people','Publish'],['画出想法','制定方案','制作原型','邀请试用','发布成品'])
@@ -33,12 +34,12 @@ export function stepStudio(s,action,job){
   }else if(action==='recover'){
    s.debt=0
    s.energy=1
-   s.studioOpen=false
-   log(s,t('Rested and returned to the map with 1 Energy.','完成休养，恢复 1 点精力，返回原格。'))
+   leaveStudio(s)
+   log(s,t('Rested and returned to the map with 1 Energy.','完成休养，恢复 1 点精力，返回地图。'))
   }
   return
  }
- if(action==='leave'){s.studioOpen=false;return}
+ if(action==='leave'){leaveStudio(s);return}
  if(locked(s))return
  if(action==='next'&&n===5){s.stage=0;s.edition=(s.edition||0)+1;return}
  if(n>=5)return
@@ -54,7 +55,7 @@ export function stepStudio(s,action,job){
  if(action!=='advance'||s.energy<1)return
  s.energy--
  finishStep(s,job)
- if(!s.energy)s.studioOpen=false
+ if(!s.energy)leaveStudio(s)
 }
 const button=(id,label,style='secondary')=>`<button class="${style}" data-studio="${id}">${label}</button>`
 function actions(s,n){
@@ -75,11 +76,23 @@ function actions(s,n){
  else text='<p>'+t('Rest outside. Coffee needs 1 coin and 1 extra time, once a month.','请回室外恢复精力。咖啡每月限一次，需要 1 金币和 1 格空余时间。')+'</p>'
  return text+back
 }
+function leaveStudio(s){
+ if(s.pos===entry)s.pos=exit
+ s.studioOpen=false
+}
 export function studio(s,job){
- const n=s.stage||0
- return `<main class="shell studio"><div class="room"><img src="/Manda/you-elsewhere/assets/${job?'office':'lab'}.png" alt=""></div>
- <section><p class="eyebrow">${t('Project studio','项目工作室')} · ${n}/5</p><h1>${name(s,job)}</h1>
- <p>${t('Energy','精力')} · ${s.debt?-s.debt:s.energy}/8 · ${t("Health","健康")} ${s.health}/10<br>${t("Coins","金币")} ${s.coins} · ${t("Extra time","空余时间")} ${s.time}</p>
- <ol>${stages.map((a,i)=>'<li class="'+(i===n?'now':'')+'">'+(i<n?'✓ ':'')+a+'</li>').join('')}</ol>
- ${actions(s,n)}</section></main>`
+ const n=s.stage||0,base='/Manda/you-elsewhere/assets/'
+ const stops=job?[[260,502],[510,537],[845,537],[1090,502],[1335,512]]:[[215,555],[505,560],[764,597],[1020,606],[1270,575]]
+ const [x,y]=stops[Math.min(n,4)]
+ return `<main class="workroom">
+ <svg viewBox="0 0 1672 941"><image href="${base}${job?'office':'campus'}-room.png?v=40" width="1672" height="941" preserveAspectRatio="none"/>
+ <polyline points="${stops.join(' ')}" stroke="#fff4ad" stroke-dasharray="2 17" stroke-linecap="round" stroke-width="8" fill="none"/>
+ ${stops.map(([u,v],i)=>`<g transform="translate(${u} ${v})" text-anchor="middle" font-weight="bold">
+ <ellipse rx="49" ry="21" fill="${i<n?'#467451':i===n?'#ffcf52':'#976128'}" stroke="#ffe5a1" stroke-width="7"/>
+ <text y="10" fill="white" font-size="28">${i<n?'✓':i===n?'':i+1}</text>
+ <rect x="-108" y="39" width="216" height="44" rx="22" fill="#fff2cc" stroke="#b47727" stroke-width="3"/>
+ <text fill="#2d3829" y="69" font-size="23">${stages[i]}</text></g>`).join('')}
+ <image href="${base}maya-comic.png" x="${x-55}" y="${y-165}" width="114" height="171"/></svg>
+ <div class="worktitle">${name(s,job)} · ${n}/5　 ⚡ ${s.debt?-s.debt:s.energy}/8　♥ ${s.health}/10　◆ ${s.coins}　⌛ ${s.time}</div>
+ <div class="workactions">${actions(s,n)}</div></main>`
 }
