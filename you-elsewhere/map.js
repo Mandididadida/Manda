@@ -7,31 +7,62 @@ export const pos=(i,inner=false)=>main[inner?entry:i]||main[0]
 export const spaces=main.map((_,i)=>['daily','meet','daily','special','connect','project','rest','daily','meet','daily'][i%10])
 spaces[entry]='gate'
 if(world)spaces[3]=world.tile
-const icons={daily:'',meet:'♧',connect:'♥',project:'✎',gate:'✉',opportunity:'★',special:'?',deep:'♥',rest:'☕'}
-const colors={daily:'#759260',meet:'#267973',connect:'#bb5350',project:'#396952',gate:'#ad690b',special:'#78567b',rest:'#b67931'}
-let close=false
+const en=globalThis.document?.documentElement.lang.startsWith('en')??true
+const glyph={daily:'◆',meet:'♟♟',connect:'♥',rest:'☕︎',project:'✎',special:'?',gate:'✉'}
+const ink={daily:'#ffce57',meet:'#188f93',connect:'#d65952',rest:'#a96635',project:'#287457',special:'#8157aa',gate:'#c48717'}
+export function medal(id){
+ return `<i class="medal" style="background:${ink[id]}">${glyph[id]}</i>`
+}
+let close=false,observer,tipTimer
 function camera(x,y){
- const map=document.querySelector('.terrain')
- if(!map)return
- const clamp=(a,b)=>Math.max(0,Math.min(a,b))
- map.style.transform=close?'translate('+(-100*clamp(x/620-.5,1))+'%,'+(-100*clamp((y-68)/436-.5,1))+'%) scale(2)':'none'
+ const board=document.querySelector('.board')
+ if(!board)return
+ const r=board.clientWidth/board.clientHeight
+ if(!Number.isFinite(r)||!r)return
+ const w=close?Math.min(1240,Math.max(410,r*485)):1240,h=close?Math.min(872,w/r):872
+ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v))
+ const left=clamp(x-w/2,0,1240-w),top=clamp(y-h*.62,68,940-h)
+ board.setAttribute('viewBox',[left,top,w,h].join(' '))
+ const b=document.querySelector('[data-camera]')
+ b.dataset.x=x;b.dataset.y=y;b.textContent=close?'−':'+'
 }
 export function follow(x,y){close=true;camera(x,y)}
+export function hint(text){
+ const h=document.querySelector('.mapHint')
+ if(!h)return
+ clearTimeout(tipTimer);h.textContent=text;h.hidden=false
+ tipTimer=setTimeout(()=>{h.hidden=true},2600)
+}
 globalThis.document?.addEventListener('click',e=>{
  const b=e.target.closest('[data-camera]')
- if(b){close=!close;camera(+b.dataset.x,+b.dataset.y);b.textContent=close?'−':'+'}
+ if(b){close=!close;camera(+b.dataset.x,+b.dataset.y)}
 })
 export function landscape(v,outer,inner,labels,rolling){
- const [x,y]=pos(v.pos,v.ring==='inner')
- const start=main[0]
- const paint=(a,inset)=>a.map((id,i)=>{
- const [u,w]=pos(i,inset)
- if(!i&&!inset)return ''
- return '<g role="button" tabindex="0" data-tile="'+id+'" aria-label="'+labels[id]+'" transform="translate('+u+' '+w+')"><ellipse rx="32" ry="23" fill="'+(inset?'#cd7341':colors[id])+'" stroke="#ffedcb" stroke-width="2"/><text y="10" text-anchor="middle" font-size="30" font-weight="bold" fill="white">'+icons[id]+'</text></g>'
+ const [x,y]=pos(v.pos),[sx,sy]=main[0]
+ const art='/Manda/you-elsewhere/assets/'+(job?'job':'grad')+'-map.png'
+ const tiles=outer.map((id,i)=>{
+ if(!i)return ''
+ const [u,w]=main[i],coin=id==='daily',gate=id==='gate'
+ return `<g role="button" tabindex="0" data-tile="${id}" aria-label="${labels[id]}" transform="translate(${u} ${w})">
+ <ellipse cy="6" rx="35" ry="25" fill="#4c341e" opacity=".65"/>
+ <ellipse rx="35" ry="25" fill="${ink[id]}" stroke="${gate?'#ffdf71':'#fff3d3'}" stroke-width="${gate?6:3}"/>
+ <ellipse rx="30" ry="21" fill="none" stroke="#fff9d4" opacity=".5" stroke-width="2"/>
+ <text y="10" text-anchor="middle" font-size="${id==='meet'?21:32}" font-weight="bold" fill="${coin?'#92510d':'#fff'}">${glyph[id]}</text></g>`
  }).join('')
- const moved=v.pos!==0||v.ring==='inner'
- if(close)queueMicrotask(()=>camera(x,y))
- return '<svg class="board" viewBox="0 68 1240 872" aria-label="'+city+'"><svg x="0" y="68" width="1240" height="872" viewBox="0 68 1240 872" overflow="hidden"><g class="terrain"><image href="/Manda/you-elsewhere/assets/'+(job?'job':'grad')+'-map.png" width="1672" height="940" preserveAspectRatio="none"/>'+paint(outer,false)+
- (moved||rolling?'<g transform="translate('+start[0]+' '+(start[1]-86)+')"><rect x="-59" y="-86" width="118" height="173" rx="58" fill="#214c40" stroke="#ffe2a2" stroke-width="6"/><text text-anchor="middle" y="5" fill="#ffe2a2" font-size="60">⌂</text><text text-anchor="middle" y="43" fill="white" font-size="22">'+(document.documentElement.lang.startsWith('en')?'Home':'家')+'</text></g>':'')+
- '<g class="pawn" transform="translate('+x+' '+(y-37)+')">'+(moved||rolling?'<ellipse cy="37" rx="38" ry="27" fill="#ffd57888" stroke="#fff" stroke-width="5"/><image href="/Manda/you-elsewhere/assets/maya-comic.png" x="-61" y="-124" width="122" height="164"/>':'')+'</g></g></svg></svg><button class="cam" data-camera data-x="'+x+'" data-y="'+y+'" aria-label="'+(document.documentElement.lang.startsWith('en')?'Toggle map zoom':'切换地图缩放')+'">'+(close?'−':'+')+'</button>'
+ const moving=v.pos!==0||rolling
+ const start=moving?`<g transform="translate(${sx} ${sy-80})"><rect x="-57" y="-88" width="114" height="174" rx="54" fill="#214c40" stroke="#ffe2a2" stroke-width="6"/><text text-anchor="middle" y="12" fill="#ffe2a2" font-size="64">⌂</text></g>`:''
+ queueMicrotask(()=>{
+ observer?.disconnect()
+ const b=document.querySelector('[data-camera]')
+ if(!b)return
+ observer=new ResizeObserver(()=>camera(+b.dataset.x,+b.dataset.y))
+ observer.observe(document.querySelector('.board'))
+ camera(x,y)
+ })
+ return `<div class="scenery" style="background-image:url(${art})"></div>
+ <svg class="board" viewBox="0 68 1240 872" aria-label="${city}"><defs><clipPath id="land"><rect y="68" width="1240" height="872"/></clipPath></defs>
+ <g clip-path="url(#land)"><image href="${art}" width="1672" height="940" preserveAspectRatio="none"/>${tiles}${start}
+ <g class="pawn" transform="translate(${x} ${y-37})">${moving?`<ellipse cy="37" rx="42" ry="31" fill="none" stroke="#fff4a8" stroke-width="6"/><image href="/Manda/you-elsewhere/assets/maya-comic.png" x="-61" y="-124" width="122" height="164"/>`:''}
+ <path class="pointer" d="M-13 -138 H13 L0 -121 Z" fill="#ffcf56" stroke="#fff" stroke-width="3"/></g></g></svg>
+ <button class="cam" data-camera data-x="${x}" data-y="${y}" aria-label="${en?'Toggle zoom':'缩放地图'}"></button><output class="mapHint" hidden></output>`
 }

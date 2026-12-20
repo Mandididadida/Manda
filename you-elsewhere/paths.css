@@ -69,3 +69,37 @@
 .effort-log div{margin-top:6px;padding-left:10px;border-left:3px solid #b78251}
 @media(max-width:760px){.report-body.overview .overview-copy{overflow:visible;flex:none}.outrow{grid-template-columns:1fr;gap:3px}}
 #app:has(.compare-view){overflow-y:auto;display:block}
+
+/* Outdoor play surface */
+#app:has(.game-shell) {background:linear-gradient(155deg,#f9f1da,#e1ead4)}
+.game-shell .board-panel{border:3px solid #244c41;box-shadow:0 5px 0 #bfa879,0 10px 24px #263f3026}
+.game-shell .board-stage{isolation:isolate;background:#214638}
+.game-shell .board-stage .board{position:absolute;inset:0;width:100%;height:100%;max-height:none;aspect-ratio:auto;background:transparent;overflow:hidden}
+.scenery{position:absolute;inset:-24px;background-size:140% 108%;background-position:left center;filter:blur(16px) brightness(.62);pointer-events:none}
+.board-stage .mapHint:not([hidden]){display:block;position:absolute;left:50%;top:12px;transform:translateX(-50%);background:#183d34f5;color:#fff6d6;border:2px solid #fbd786;padding:9px 18px;border-radius:30px;font-weight:700;pointer-events:none;text-align:center;box-shadow:0 4px 12px #31281645}
+.game-shell .board-caption,.game-shell .board-footer{background:#193f36;color:#fff8dd;border:none}
+.game-shell .board-caption{justify-content:center}
+.game-shell .timeline-strip{gap:18px}
+.game-shell .month-chip,.game-shell .legend-item,.game-shell .board-footer .legend{color:#f7eed5}
+.game-shell .month-chip.active{color:#ffdb7e}
+.game-shell .month-chip.active span{background:#ffda7b;color:#263e2e;box-shadow:0 0 0 2px #997637}
+.game-shell .month-chip:not(.active) span{color:#f8ebcd;background:#446855}
+.medal{display:inline-grid;place-items:center;width:19px;height:19px;font:700 13px/1 system-ui;border-radius:50%;color:white;border:1px solid #ffefce}
+.medal:first-child{font-style:normal}
+.legend-item:first-child .medal{color:#784012}
+.legend-item:nth-child(2) .medal{font-size:9px}
+.game-shell .board-actions button.primary{background:linear-gradient(#ffe8a3,#ffbe51);border:1px solid #fff0bf;color:#473215;box-shadow:0 3px 0 #a2651c;border-radius:24px;font-weight:800}
+.game-shell .board-actions button:active{transform:translateY(2px)}
+.game-shell .board-actions .die{color:#473215}
+.game-shell .stat{border-radius:18px;box-shadow:0 3px 0 #274c3b26;background:#fffbed}
+.game-shell .stat.energy:after,.game-shell .stat.health:after{content:'';height:6px;border-radius:12px;display:block;background:linear-gradient(90deg,var(--bar,#488966) var(--meter),#deded0 var(--meter))}
+.game-shell .stat.health{--bar:#d76753}
+.game-shell .stat.coins b:before{content:'◆';color:#d28a16;margin-right:6px}
+.game-shell .mission-panel{background:linear-gradient(135deg,#fffdf0,#fff0cd);border:1px solid #d8bc82;box-shadow:inset 0 0 0 4px #fff8e6}
+.game-shell .mission-panel>small{display:none}
+.game-shell .mission-panel .panel-title h2:before{content:'✦  ';color:#bc782a}
+.game-shell .connections-panel{background:#fffaf0;border-radius:18px}
+.game-shell .avatar{border-radius:50%;border:2px solid #ffebb8;box-shadow:0 2px 0 #65442140}
+@media(prefers-reduced-motion:no-preference){.pointer{animation:bobmarker 1.4s ease-in-out infinite}.mapHint{animation:pickup .25s ease-out}}
+@keyframes bobmarker{50%{transform:translateY(-7px)}}
+@keyframes pickup{from{opacity:.1;top:25px}}

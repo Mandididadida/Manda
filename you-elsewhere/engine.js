@@ -1,4 +1,4 @@
-import {world,setting,personalize} from './worlds.js?v=32';import {spaces,exit} from './map.js?v=32';
+import {world,setting,personalize} from './worlds.js?v=32';import {spaces,exit} from './map.js?v=35';
 import {job,tasks} from './paths.js?v=34';
 export const PEOPLE = [
  {id:'alex',name:'Alex',role:'新能源项目协调者',color:'#cf773e',mark:'A',bio:'正在把能源数据变成社区居民能看懂的信息。技术不是他唯一关心的事，沟通同样重要。',invite:'社区能源说明图',message:'那张图终于让大家愿意停下来问问题了。谢谢你。'},
@@ -9,7 +9,7 @@ export const PEOPLE = [
 ];
 export const TILES=spaces;
 export const INNER=world?['deep','opportunity','special']:['opportunity','deep','special','opportunity'];
-export const TILE_LABEL={daily:'日常',meet:'偶遇',connect:'联络',rest:'休息',project:'项目',gate:'工作室',special:'奇遇',opportunity:'新机会',deep:'深入联络'};
+export const TILE_LABEL={daily:'金币',meet:'偶遇',connect:'联络',rest:'休息',project:'项目',gate:'工作室',special:'奇遇',opportunity:'新机会',deep:'深入联络'};
 export const TOPICS=job?Object.fromEntries(tasks.map(o=>[o.id,o.title])):{waste:'循环校园',sound:'听见校园',welcome:'初来这里'};
 export const METHODS=job?Object.fromEntries(tasks.map(o=>[o.id,o.title])):{test:'访谈与方向探索',polish:'收集视觉灵感',reduce:'聚焦一个问题'};
 export const FORMATS=job?Object.fromEntries(tasks.map(o=>[o.id,o.title])):{digital:'数字灵感集',print:'探索过程展板',small:'初步发现分享'};
@@ -75,7 +75,7 @@ export function act(input,action){const s=copy(input);const {type,id}=action;
      const c=person(s,id);c.active=true;c.hearts++;note(s,`与 ${PEOPLE.find(x=>x.id===id).name} 联络，关系变为 ${c.hearts} 颗心。`);
    }}
    if(p.type==='rest'){if(id==='quiet')gain(s,2);if(id==='friends'){gain(s,1);note(s,'和熟人聊了聊最近的生活，不需要产出也很好。');}if(id==='party')meet(s,newPerson(s,`party-${s.month}`));}
-   if(p.type==='gate'&&id==='enter')s.studioOpen=true;
+   if(p.type==='gate'&&id==='enter'){s.studioOpen=true;s.studioVisited=true};
    if(['project','opportunity'].includes(p.type)){if(id==='prepare')gain(s,1);else{s.projects.push({person:id,title:PEOPLE.find(x=>x.id===id).invite,status:'active'});note(s,`保留合作：${PEOPLE.find(x=>x.id===id).invite}。`);}}
    if(p.type==='special'){if(p.variant===0){if(id==='save')gain(s,0,2);else gain(s,2);}note(s,`奇遇：${o.title}。`);}
    if(p.type==='daily'){if(id==='task')gain(s,0,2);if(id==='walk')gain(s,1);}
@@ -87,7 +87,9 @@ export function act(input,action){const s=copy(input);const {type,id}=action;
   if(s.phase!=='explore'||s.moved)throw Error('本月已经选择主要行动。');
   const die=random(s.seed,`dice-${s.month}`,6)+1;s.lastDie=die;s.moved=true;
   const steps=movementPath(s,die);const end=steps.at(-1);if(s.ring==='inner'&&end.ring==='outer'){meet(s,newPerson(s,`exit-${s.month}`));note(s,'走出机会小径，保留一位新联系。');}s.ring=end.ring;s.pos=end.pos;
-  const tile=s.ring==='inner'?INNER[s.pos]:TILES[s.pos];s.pending={type:tile,person:tile==='meet'?newPerson(s,`meet-${s.month}`):null,variant:random(s.seed,`event-${s.month}`,2)};s.phase='event';note(s,`投出 ${die}，落到${TILE_LABEL[tile]}格。`);
+  const tile=s.ring==='inner'?INNER[s.pos]:TILES[s.pos];
+  if(tile==='daily'){gain(s,0,1);s.phase='ready';s.pending=null;note(s,'拾取金币 · +1');return s}
+  s.pending={type:tile,person:tile==='meet'?newPerson(s,`meet-${s.month}`):null,variant:random(s.seed,`event-${s.month}`,2)};s.phase='event';note(s,`投出 ${die}，落到${TILE_LABEL[tile]}格。`);
  }
  else if(type==='restMonth'){if(s.phase!=='explore')throw Error('本月主要行动已安排。');gain(s,2,0,1);s.time=0;s.moved=true;s.phase='ready';note(s,'完成主线后，余下月份留给恢复；不投骰，也不再安排额外合作。');}
  else if(type==='contact'){

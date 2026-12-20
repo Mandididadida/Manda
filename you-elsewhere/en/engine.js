@@ -1,4 +1,4 @@
-import {world,setting,personalize} from '../worlds.js?v=32';import {spaces,exit} from '../map.js?v=32';
+import {world,setting,personalize} from '../worlds.js?v=32';import {spaces,exit} from '../map.js?v=35';
 import {job,tasks} from '../paths.js?v=34';
 export const PEOPLE = [
  {id:'alex',name:'Alex',role:'Renewable energy coordinator',color:'#cf773e',mark:'A',bio:'He turns energy data into information residents can understand. Communication matters to him as much as technology.',invite:'Community energy guide',message:'Your guide got people to stop and ask questions. Thank you.'},
@@ -9,7 +9,7 @@ export const PEOPLE = [
 ];
 export const TILES=spaces;
 export const INNER=world?['deep','opportunity','special']:['opportunity','deep','special','opportunity'];
-export const TILE_LABEL={daily:'Everyday',meet:'Meet',connect:'Connect',rest:'Rest',project:'Project',gate:'Studio',special:'Surprise',opportunity:'Opportunity',deep:'Connect further'};
+export const TILE_LABEL={daily:'Coin',meet:'Meet',connect:'Connect',rest:'Rest',project:'Project',gate:'Studio',special:'Surprise',opportunity:'Opportunity',deep:'Connect further'};
 export const TOPICS=job?Object.fromEntries(tasks.map(o=>[o.id,o.title])):{waste:'Circular campus',sound:'Campus in sound',welcome:'New here'};
 export const METHODS=job?Object.fromEntries(tasks.map(o=>[o.id,o.title])):{test:'Interviews and exploration',polish:'Visual inspiration',reduce:'One focused question'};
 export const FORMATS=job?Object.fromEntries(tasks.map(o=>[o.id,o.title])):{digital:'Digital moodboard',print:'Process display',small:'Early findings'};
@@ -75,7 +75,7 @@ export function act(input,action){const s=copy(input);const {type,id}=action;
      const c=person(s,id);c.active=true;c.hearts++;note(s,`Connected with ${PEOPLE.find(x=>x.id===id).name}. Your relationship now has ${c.hearts} hearts.`);
    }}
    if(p.type==='rest'){if(id==='quiet')gain(s,2);if(id==='friends'){gain(s,1);note(s,'Caught up with friends. It was fine to spend time without producing anything.');}if(id==='party')meet(s,newPerson(s,`party-${s.month}`));}
-   if(p.type==='gate'&&id==='enter')s.studioOpen=true;
+   if(p.type==='gate'&&id==='enter'){s.studioOpen=true;s.studioVisited=true};
    if(['project','opportunity'].includes(p.type)){if(id==='prepare')gain(s,1);else{s.projects.push({person:id,title:PEOPLE.find(x=>x.id===id).invite,status:'active'});note(s,`Accepted collaboration: ${PEOPLE.find(x=>x.id===id).invite}.`);}}
    if(p.type==='special'){if(p.variant===0){if(id==='save')gain(s,0,2);else gain(s,2);}note(s,`Special event: ${o.title}.`);}
    if(p.type==='daily'){if(id==='task')gain(s,0,2);if(id==='walk')gain(s,1);}
@@ -87,7 +87,9 @@ export function act(input,action){const s=copy(input);const {type,id}=action;
   if(s.phase!=='explore'||s.moved)throw Error('You have already chosen this month’s main action.');
   const die=random(s.seed,`dice-${s.month}`,6)+1;s.lastDie=die;s.moved=true;
   const steps=movementPath(s,die);const end=steps.at(-1);if(s.ring==='inner'&&end.ring==='outer'){meet(s,newPerson(s,`exit-${s.month}`));note(s,'Left Opportunity Path with a new contact.');}s.ring=end.ring;s.pos=end.pos;
-  const tile=s.ring==='inner'?INNER[s.pos]:TILES[s.pos];s.pending={type:tile,person:tile==='meet'?newPerson(s,`meet-${s.month}`):null,variant:random(s.seed,`event-${s.month}`,2)};s.phase='event';note(s,`Rolled ${die} and landed on ${TILE_LABEL[tile]}.`);
+  const tile=s.ring==='inner'?INNER[s.pos]:TILES[s.pos];
+  if(tile==='daily'){gain(s,0,1);s.phase='ready';s.pending=null;note(s,'Coin collected · +1');return s}
+  s.pending={type:tile,person:tile==='meet'?newPerson(s,`meet-${s.month}`):null,variant:random(s.seed,`event-${s.month}`,2)};s.phase='event';note(s,`Rolled ${die} and landed on ${TILE_LABEL[tile]}.`);
  }
  else if(type==='restMonth'){if(s.phase!=='explore')throw Error('This month’s main action is already set.');gain(s,2,0,1);s.time=0;s.moved=true;s.phase='ready';note(s,'After the main task, spent the rest of the month recovering. No roll or extra collaborations.');}
  else if(type==='contact'){
