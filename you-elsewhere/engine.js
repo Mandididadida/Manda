@@ -1,5 +1,5 @@
-import {world,setting,personalize} from './worlds.js?v=32';import {spaces,exit} from './map.js?v=38';
-import {job,tasks} from './paths.js?v=34';
+import {world,setting,personalize} from './worlds.js?v=41';import {spaces,exit} from './map.js?v=41';
+import {job,tasks} from './paths.js?v=41';
 export const PEOPLE = [
  {id:'alex',name:'Alex',role:'新能源项目协调者',color:'#cf773e',mark:'A',bio:'正在把能源数据变成社区居民能看懂的信息。技术不是他唯一关心的事，沟通同样重要。',invite:'社区能源说明图',message:'那张图终于让大家愿意停下来问问题了。谢谢你。'},
  {id:'noah',name:'Noah',role:'社区花园组织者',color:'#65824e',mark:'N',bio:'负责街区花园与志愿者活动，希望第一次来的人也能自在参与。',invite:'花园新手指引',message:'这周来了三位新志愿者，大家直接拿着你的指引开始了。'},
@@ -105,7 +105,7 @@ export function act(input,action){const s=copy(input);const {type,id}=action;
  else if(type==='endProject'){
   if(!['explore','ready'].includes(s.phase))throw Error('请先处理当前事件。');const p=s.projects.find(x=>x.person===id&&x.status==='active');if(!p)throw Error('没有进行中的合作。');p.status='ended';note(s,'结束合作：'+p.title+'。保留联系，不扣爱心。');
  }
- else if(type==='next'){if(s.phase!=='ready')throw Error('先完成本月事件。');if(s.month===3){s.phase='report';note(s,'前三个月试玩结束，后续生活仍然开放。');}else beginMonth(s);}
+ else if(type==='next'){s.freeLeft??={};s.freeLeft[s.month]=s.time;if(s.phase!=='ready')throw Error('先完成本月事件。');if(s.month===3){s.phase='report';note(s,'前三个月试玩结束，后续生活仍然开放。');}else beginMonth(s);}
  else throw Error('未知操作。');
  if(s.energy<0||s.energy>8||s.time<0||s.time>2||s.coins<0||s.health<0||s.health>10)throw Error('资源校验失败。');
  return s;

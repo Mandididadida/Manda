@@ -35,3 +35,9 @@ body:has(.game-shell,.workroom) #app{height:100dvh;display:block;overflow:hidden
 .game-shell .topline>div:first-child:before{content:'';width:48px;height:48px;border-radius:100%;margin:-9px 0 -9px -16px;background:#e8b667 url(assets/maya-comic.png) center 2%/185% auto no-repeat;border:2px solid #a86d26}
 .game-shell .season-label{max-width:26vw;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
 @media(max-width:750px){.game-shell .season-label{max-width:75vw}#app .game-shell .stat{padding:7px 10px}}
+#paths .settings,.savedPaths{margin:14px 0;color:#315845}
+.settings summary,.savedPaths summary{cursor:pointer;font-weight:650;padding:6px 0}
+#paths .settings p{font-size:14px;line-height:1.5}
+#paths .entry .example{color:#89938d;font-weight:400}
+#paths .entry input{color:#101b16}
+#paths .entry input:not(:placeholder-shown)+.example{display:none}

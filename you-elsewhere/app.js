@@ -1,13 +1,13 @@
-import {outcomes} from './outcomes.js?v=34'
-import {studio,stepStudio,taskLink} from './studio.js?v=40'
-import {world,setting,question,slot,city,art} from './worlds.js?v=32';import {pos,landscape,follow,hint,medal} from './map.js?v=38';
-import {route,job,briefs,jobDesc,pathName,hub,home,comparison} from './paths.js?v=34';
+import {outcomes} from './outcomes.js?v=41'
+import {studio,stepStudio,taskLink} from './studio.js?v=41'
+import {world,setting,question,slot,city,art} from './worlds.js?v=41';import {pos,landscape,follow,hint,medal} from './map.js?v=41';
+import {route,job,briefs,jobDesc,pathName,hub,home,comparison} from './paths.js?v=41';
 
 import {ATLAS_ROSTER} from '/Manda/you-elsewhere/atlas-roster.js?v=12';
 import {loadSave,writeSave} from './shared-save.js?v=32';
 const LOCALE='zh';
 import {choiceArt, migrateFeedbackArt} from './choice-art.js?v=7';
-import {PEOPLE,TILES,INNER,TILE_LABEL,TOPICS,METHODS,FORMATS,fresh,act,options,canAfford,rewind,copy,movementPath} from './engine.js?v=38';
+import {PEOPLE,TILES,INNER,TILE_LABEL,TOPICS,METHODS,FORMATS,fresh,act,options,canAfford,rewind,copy,movementPath} from './engine.js?v=41';
 const $=s=>document.querySelector(s);
 let state,archives=[],mutedMotion=false,extra=null,rolling=false,revealing=false,toastTimer,feedback=null,visualPosition=null,sideTab='mission',reportTab='overview',reportMonth=1,recordPage=0,archivePage=0,peoplePage=0,projectPage=0,journalPage=0,helpPage=0;
 try{const saved=loadSave(slot,LOCALE);state=saved?.state?.v===1?saved.state:null;archives=saved?.archives||[];mutedMotion=saved?.mutedMotion||false;feedback=saved?.feedback||null;const ui=saved?.ui||{};sideTab=ui.sideTab||sideTab;reportTab=ui.reportTab||reportTab;reportMonth=ui.reportMonth||reportMonth;recordPage=ui.recordPage||0;archivePage=ui.archivePage||0;peoplePage=ui.peoplePage||0;projectPage=ui.projectPage||0;extra=ui.extra||null;}catch{}

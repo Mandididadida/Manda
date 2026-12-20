@@ -41,7 +41,7 @@ export function personalize(s){
 }
 const select=(id,title,opts,v)=>'<label>'+title+'<select id="'+id+'">'+opts.map((o,i)=>'<option value="'+i+'" '+(i===v?'selected':'')+'>'+o+'</option>').join('')+'</select></label>'
 export function fields(){
- return '<label class="personal">'+t('What is on your mind? (optional)','你最近在意什么？（选填）')+'<input id="context" maxlength="220" placeholder="'+t('I want to keep evenings free for friends','我希望晚上能留出时间见朋友')+'" value="'+html(config?.context||'')+'"></label><button type="button" class="secondary" id="interpret">'+t('Suggest settings from my note','根据描述匹配设置')+'</button><small id="signals" aria-live="polite">'+t('Local text matching · Review and adjust below.','本机文本匹配 · 你可以修改下方设置。')+'</small><div class="prefs">' +select('focus',t('What matters most?','你最看重什么？'),themes,config?.focus)+select('budget',t('Budget','预算'),limits,config?.budget)+select('busy',t('Time','时间'),pace,config?.busy)+'</div><button class="primary">'+t('Build both worlds →','生成两个世界 →')+'</button></form><p class="fineprint">'+t('September–November · Allow about 5–8 min per path. Saved on this device.','9 至 11 月 · 每条路线预留约 5–8 分钟。仅保存在本机。')+'</p>'
+ return '<label class="personal">'+t('What is on your mind? (optional)','你最近在意什么？（选填）')+'<input id="context" maxlength="220" placeholder="'+t('I want to keep evenings free for friends','我希望晚上能留出时间见朋友')+'" value=""></label><details class="settings"><summary>'+t("Optional settings · priorities, budget & time","选填设置 · 偏好、预算和时间")+'</summary><p>'+t("A tight budget means 2 fewer starting coins. A busy schedule means 1 less starting energy and 1 fewer free slot each month.","预算紧时，起始金币少 2 枚。日程忙时，初始精力少 1 点，每月空余时间少 1 格。")+'</p><button type="button" class="secondary" id="interpret">'+t('Suggest settings from my note','根据描述匹配设置')+'</button><small id="signals" aria-live="polite">'+t('Local text matching · Review and adjust below.','本机文本匹配 · 你可以修改下方设置。')+'</small><div class="prefs">' +select('focus',t('What matters most?','你最看重什么？'),themes,0)+select('budget',t('Budget','预算'),limits,0)+select('busy',t('Time','时间'),pace,0)+'</div></details><button id="buildWorlds" type="submit" class="primary">'+t('Build both worlds →','生成两个世界 →')+'</button></form><p class="fineprint">'+t('September–November · Allow about 5–8 min per path. Saved on this device.','9 至 11 月 · 每条路线预留约 5–8 分钟。仅保存在本机。')+'</p>'
 }
 export function preview(names){
  const num=id=>Number(document.getElementById(id).value)
@@ -51,7 +51,7 @@ export function preview(names){
  const el=document.createElement('main')
  el.className='worlds'
  const intro=document.querySelector('main.intro')
- intro.hidden=true;intro.style.display='none';intro.after(el)
+ intro.hidden=true;intro.style.display='none';intro.after(el);window.scrollTo(0,0)
  if(config&&['names','focus','busy','budget','context'].every(k=>JSON.stringify(c[k])===JSON.stringify(config[k]))){types.splice(0,2,...config.types);if(config.questions&&en)c.questions=config.questions}
  const draw=()=>{
  el.innerHTML='<button class="secondary" id="editWorld">'+t('← Edit inputs','← 修改输入')+'</button><p class="eyebrow">'+t('01  Your choices   /   02  World preview   /   03  Play','01  你的选择   /   02  世界预览   /   03  开始体验')+'</p><h1>'+t('How your choices shape each world','你的选择如何改变两个世界')+'</h1><p>'+t('This prototype matches words to two fictional scenarios locally. Adjust the match below. Your priority sets the first encounter and a board space.','原型在本机用关键词匹配两种虚构情境，可手动调整。你的偏好会影响初次相遇和一处棋格。')+'</p><div class="twins">'+names.map((n,i)=>{

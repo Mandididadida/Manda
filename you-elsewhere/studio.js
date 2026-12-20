@@ -1,4 +1,4 @@
-import {entry,exit} from './map.js?v=38'
+import {entry,exit} from './map.js?v=41'
 const en=document.documentElement.lang.startsWith('en')
 const t=(a,b)=>en?a:b
 const stages=t(['Sketch the idea','Plan the work','Build a prototype','Test with people','Publish'],['画出想法','制定方案','制作原型','邀请试用','发布成品'])

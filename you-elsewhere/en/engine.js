@@ -1,5 +1,5 @@
-import {world,setting,personalize} from '../worlds.js?v=32';import {spaces,exit} from '../map.js?v=38';
-import {job,tasks} from '../paths.js?v=34';
+import {world,setting,personalize} from '../worlds.js?v=41';import {spaces,exit} from '../map.js?v=41';
+import {job,tasks} from '../paths.js?v=41';
 export const PEOPLE = [
  {id:'alex',name:'Alex',role:'Renewable energy coordinator',color:'#cf773e',mark:'A',bio:'He turns energy data into information residents can understand. Communication matters to him as much as technology.',invite:'Community energy guide',message:'Your guide got people to stop and ask questions. Thank you.'},
  {id:'noah',name:'Noah',role:'Community garden organizer',color:'#65824e',mark:'N',bio:'He runs a neighborhood garden and volunteer events, helping newcomers feel welcome.',invite:'Garden starter guide',message:'Three new volunteers joined this week and got started with your guide.'},
@@ -105,7 +105,7 @@ export function act(input,action){const s=copy(input);const {type,id}=action;
  else if(type==='endProject'){
   if(!['explore','ready'].includes(s.phase))throw Error('Resolve the current event first.');const p=s.projects.find(x=>x.person===id&&x.status==='active');if(!p)throw Error('There is no active collaboration.');p.status='ended';note(s,'Ended collaboration: '+p.title+'. Kept the contact without losing hearts.');
  }
- else if(type==='next'){if(s.phase!=='ready')throw Error('Finish this month’s event first.');if(s.month===3){s.phase='report';note(s,'The three-month demo is complete. Life beyond it remains open.');}else beginMonth(s);}
+ else if(type==='next'){s.freeLeft??={};s.freeLeft[s.month]=s.time;if(s.phase!=='ready')throw Error('Finish this month’s event first.');if(s.month===3){s.phase='report';note(s,'The three-month demo is complete. Life beyond it remains open.');}else beginMonth(s);}
  else throw Error('Unknown action.');
  if(s.energy<0||s.energy>8||s.time<0||s.time>2||s.coins<0||s.health<0||s.health>10)throw Error('Resource validation failed.');
  return s;
