@@ -103,3 +103,24 @@
 @media(prefers-reduced-motion:no-preference){.pointer{animation:bobmarker 1.4s ease-in-out infinite}.mapHint{animation:pickup .25s ease-out}}
 @keyframes bobmarker{50%{transform:translateY(-7px)}}
 @keyframes pickup{from{opacity:.1;top:25px}}
+
+.pair article.rcard{padding:0;overflow:hidden;background:linear-gradient(120deg,#fffdf6,#fff6e3);box-shadow:0 5px 16px #18362b22;--ink:#30634d}
+.pair article.rcity{--ink:#984429}
+.rhero{background-size:cover;background-position:center 28%;min-height:160px;padding:20px;display:grid;align-content:space-between;gap:22px;color:white}
+.rhero small{justify-self:start;border-radius:20px;background:var(--ink);padding:5px 12px}
+.rcard .rhero h3{font:bold clamp(26px,3vw,42px) Georgia;color:ivory}
+.rbody{padding:4%}.rcard h4{margin:16px 0 10px;color:var(--ink);font:bold 20px Georgia;border-top:1px solid #decfb0;padding-top:12px}
+.rstats{display:grid;grid-template-columns:44% 1fr;gap:5%;font:bold 19px Georgia;color:var(--ink,#30634d);container-type:inline-size}
+.rstats strong{display:block;font:bold clamp(24px,6cqw,40px) Georgia;margin:7px 0}
+.rstats small{font-size:15px}
+.rbar,.rslots,.rpeople,.rpeople span{display:flex;align-items:center;gap:8px;font:600 14px system-ui}
+.rbar span{flex:1;border-radius:7px;background:#eee6d4;overflow:hidden}
+.rbar i{display:block;background:#e1c388;height:10px}.rbar:last-child i{background:#c17b1a}
+.rslots{justify-content:space-between;text-align:center;font-size:clamp(10px,2.6cqw,15px);gap:2px}
+.rslots i{display:inline-block;background:#ede6d6;border-radius:4px;width:5cqw;margin:1px;height:14px}
+.rslots i.available{background:var(--ink,#30634d)}
+.rproject{display:grid;grid-template-columns:45% 1fr;gap:4%;align-items:center;font-size:15px;line-height:1.6}
+.rproject img{width:100%;border-radius:12px}.rproject b{color:var(--ink)}
+.rpeople{flex-wrap:wrap;min-height:56px}.rpeople i{width:54px;height:54px;border-radius:50%;background-size:275%;background-position:87% 19%;outline:2px solid #dccba9}
+@media(max-width:950px){.rproject{display:block}.rstats{font-size:15px}.rbar{font-size:12px}}
+@media(min-width:951px){.rproject{min-height:165px}.rcard .rproject h3{line-height:1.15;margin-bottom:6px}}

@@ -1,13 +1,14 @@
-import {outcomes} from '../outcomes.js?v=41'
+import {reportArt} from '../report-art.js'
+import {outcomes} from '../outcomes.js?v=45'
 import {studio,stepStudio,taskLink} from '../studio.js?v=41'
 import {world,setting,question,slot,city,art} from '../worlds.js?v=41';import {pos,landscape,follow,hint,medal} from '../map.js?v=41';
-import {route,job,briefs,jobDesc,pathName,hub,home,comparison} from '../paths.js?v=41';
+import {route,job,briefs,jobDesc,pathName,hub,home,comparison} from '../paths.js?v=45';
 
 import {ATLAS_ROSTER} from '/Manda/you-elsewhere/atlas-roster.js?v=12';
 import {loadSave,writeSave} from '../shared-save.js?v=32';
 const LOCALE='en';
 import {choiceArt, migrateFeedbackArt} from './choice-art.js?v=7';
-import {PEOPLE,TILES,INNER,TILE_LABEL,TOPICS,METHODS,FORMATS,fresh,act,options,canAfford,rewind,copy,movementPath} from './engine.js?v=41';
+import {PEOPLE,TILES,INNER,TILE_LABEL,TOPICS,METHODS,FORMATS,fresh,act,options,canAfford,rewind,copy,movementPath} from './engine.js?v=45';
 const monthName=n=>['September','October','November'][n-1];
 const $=s=>document.querySelector(s);
 let state,archives=[],mutedMotion=false,extra=null,rolling=false,revealing=false,toastTimer,feedback=null,visualPosition=null,sideTab='mission',reportTab='overview',reportMonth=1,recordPage=0,archivePage=0,peoplePage=0,projectPage=0,journalPage=0,helpPage=0;
@@ -44,7 +45,7 @@ function report(s=state,archived=false){
  const work=s.works.find(w=>w.kind==='main');
  const tabs=[['overview','Overview'],['people','People & projects'],['timeline','Monthly journal'],['branches','Try another choice']];
  let content='';
- if(reportTab==='overview')content=`<div class="overview-art"><img src="${art(job)}" alt="An illustration of Maya’s exploration in this playthrough"><span>Exploration continues</span></div><section class="overview-copy"><p class="eyebrow">${esc(setting||city)}</p><h2>${esc(work?.title||'Still exploring')}</h2><p>${esc(work?.method||'')} · ${esc(work?.format||'Main outcome unfinished')}</p><p class="muted">${esc(question(3))}</p><div class="report-metrics"><div><b>${s.coins}</b><span>Coins left</span></div><div><b>${s.energy}/8</b><span>Energy</span></div><div><b>${s.health}/10</b><span>Health</span></div></div><div class="fact-row"><span>${s.people.length} people met</span><span>Main task ${s.main.length}/3</span></div>${outcomes(s,job)}</section>`;
+ if(reportTab==='overview')content=`<div class="overview-art"><img src="${reportArt(s,job)||art(job)}" alt="An illustration of Maya’s exploration in this playthrough"><span>Exploration continues</span></div><section class="overview-copy"><p class="eyebrow">${esc(setting||city)}</p><h2>${esc(work?.title||'Still exploring')}</h2><p>${esc(work?.method||'')} · ${esc(work?.format||'Main outcome unfinished')}</p><p class="muted">${esc(question(3))}</p><div class="report-metrics"><div><b>${s.coins}</b><span>Coins left</span></div><div><b>${s.energy}/8</b><span>Energy</span></div><div><b>${s.health}/10</b><span>Health</span></div></div><div class="fact-row"><span>${s.people.length} people met</span><span>Main task ${s.main.length}/3</span></div>${outcomes(s,job)}</section>`;
  if(reportTab==='people')content=`<section class="report-persons"><h2>People you met</h2>${s.people.slice(peoplePage*2,peoplePage*2+2).map(p=>`<div class="person"><span class="avatar" style="background:${meta(p.id).color}">${meta(p.id).mark}</span><span class="person-main"><strong>${meta(p.id).name}</strong><small>${meta(p.id).role}</small></span>${hearts(p.hearts)}</div>`).join('')||'<p>No new contacts kept this autumn.</p>'}${pager('people',peoplePage,s.people.length,2)}</section><section class="report-projects"><h2>Your collaborations</h2>${s.projects.slice(projectPage,projectPage+1).map(p=>`<div class="project-row"><strong>${esc(p.title)}</strong><p>${p.status==='complete'?'Complete · Recorded as an outcome':p.status==='ended'?'Ended · Contact kept':'In progress · The demo ending is not a failure'}</p></div>`).join('')||'<p class="muted">No extra collaborations accepted. Your main exploration is still recorded.</p>'}${pager('project',projectPage,s.projects.length,1)}</section>`;
  if(reportTab==='timeline'){
  const logs=s.log.filter(l=>l.month===reportMonth);const pages=Math.max(1,Math.ceil(logs.length/3));recordPage=Math.min(recordPage,pages-1);

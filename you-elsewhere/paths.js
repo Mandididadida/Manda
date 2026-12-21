@@ -1,4 +1,5 @@
-import {outcomes} from './outcomes.js?v=41'
+import {reportArt} from './report-art.js'
+import {outcomes,resourceSummary} from './outcomes.js?v=45'
 import {job,index,fields,preview,saveKey,noteKey} from './worlds.js?v=41';export {job};
 import {localizeSave,cleanLabel} from './shared-save.js?v=23'
 const lang=globalThis.document?.documentElement?.lang?.startsWith('en')?'en':'zh'
@@ -59,10 +60,27 @@ export function comparison(){
  const missing=pair.findIndex(s=>s?.phase!=='report')
  const back='<button class="secondary" data-compare="back">'+t('Back to report','返回单份报告')+'</button>'
  if(missing>=0)return '<section class="pair">'+back+'<h2>'+t('One more autumn to explore','还有一条路线可体验')+'</h2><p>'+t('Finish the other three months to compare your choices. Your completed report is saved.','完成另一条路线的三个月体验后即可对比。当前报告已保存。')+'</p><button class="primary" data-path="'+missing+'">'+t('Explore ','体验 ')+safe(n[missing]|| (missing?t('Full-time job','全职工作'):t('Graduate school','读研')))+'</button></section>'
- return '<section class="pair">'+back+'<h2>'+t('Two paths, side by side','两条道路的对比')+'</h2><div>'+pair.map((s,i)=>{
+ return '<section class="pair">'+back+'<h2>'+t('Two paths, one autumn','两条道路的对比')+'</h2><div>'+pair.map((s,i)=>{
  const main=s.works.find(w=>w.kind==='main')
- const row=(label,v)=>'<p><strong>'+label+'</strong><br>'+safe(v||'—')+'</p>'
- return '<article><small>'+t('PATH ','路线 ')+(i?'B':'A')+'</small><h3>'+safe(n[i]||(i?t('Full-time job','全职工作'):t('Graduate school','读研')))+'</h3>'+row(t('Main outcome','主线成果'),main?.title)+outcomes(s,i===index?job:!job)+s.main.map((m,j)=>row(en?['September','October','November'][j]:(9+j)+'月',m.title)).join('')+row(t('People','遇见的人'),s.people.map(p=>p.id[0].toUpperCase()+p.id.slice(1)).join(', '))+row(t('At the end of November','十一月底'),t('Energy ','精力 ')+s.energy+'/8 · '+t('Health ','健康 ')+s.health+'/10 · '+t('Coins ','金币 ')+s.coins)+'<button class="secondary" data-path="'+i+'">'+t('View full report','查看完整报告')+'</button></article>'
+ const image=reportArt(s,i===index?job:!job)
+ const work=i===index?job:!job
+ const scale=Math.max(...pair.flatMap(v=>[v.coins,v.snapshots?.[0]?.coins??0]))
+ const people=s.people.map(p=>{
+ const id=['alex','sam','june','noah','leah'].find(id=>id===p.id)
+ return id?'<span><i style="background-image:url(/Manda/you-elsewhere/assets/choices/contact-'+id+'.jpg)"></i>'+id[0].toUpperCase()+id.slice(1)+'</span>':''
+ }).join('')
+ return `<article class="rcard ${work?'rcity':''}">
+ <div class="rhero" style="background-image:linear-gradient(transparent,#132d29eb),url(/Manda/you-elsewhere/assets/${work?'job':'grad'}-scene.png)">
+ <small>${i?'B':'A'} · ${work?'San Francisco':'Berkeley'}</small>
+ <h3>${safe(n[i]||(work?t('Full-time job','全职工作'):t('Graduate school','读研')))}</h3></div>
+ <div class="rbody">${resourceSummary(s,scale)}
+ <h4>${t('Main project','主线项目')}</h4>
+ <div class="rproject">${image?'<img src="'+image+'" alt="">':''}<div><h3>${safe(main?.title||s.main[0]?.title||'—')}</h3>
+ ${s.main.map(m=>'<div><b>'+(en?['Sep','Oct','Nov'][m.month-1]:(8+m.month)+'月')+'</b> '+safe(m.title)+'</div>').join('')}</div></div>
+ <h4>${t('People you met','遇见的人')}</h4><div class="rpeople">${people||'—'}</div>
+ <h4>ϟ ${t('Energy','精力')} ${s.energy}/8　 ♥ ${t('Health','健康')} ${s.health}/10</h4>
+ ${outcomes(s,work,false)}
+ <button class="secondary" data-path="${i}">${t('View full report','查看完整报告')}</button></div></article>`
  }).join('')+'</div><label for="insight">'+t('What would you take from each path?','你想从两条道路中分别带走什么？')+'</label><textarea maxlength="500" id="insight">'+safe(localStorage.getItem(noteKey)||'')+'</textarea></section>'
 }
 globalThis.document?.addEventListener('input',e=>{if(e.target.id==='insight')localStorage.setItem(noteKey,e.target.value)})
