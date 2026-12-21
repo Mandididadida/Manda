@@ -119,7 +119,7 @@ function showMaker(p){
    q('#allColor').disabled=!list.length;q('#allColor').textContent=left.length?t('标完本色','Finish color'):t('取消标记','Unmark');
    q('i').style.background=p.colors[chosen]?.hex||'';
    for(const o of paint.options){
-    const a=colors.get(+o.value);o.textContent=p.colors[+o.value].code+' · '+a.filter(i=>marks.has(i)).length+'/'+a.length;
+    const a=colors.get(+o.value);o.textContent=(p.colors[+o.value].transparent?t('透明包边','Clear border'):p.colors[+o.value].code)+' · '+a.filter(i=>marks.has(i)).length+'/'+a.length;
    }
    cell=Math.max(4,Math.floor((q('.paper').clientWidth-2)/Math.max(1,w)))*z;
    cell=Math.min(38,cell);

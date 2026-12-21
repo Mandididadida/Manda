@@ -55,20 +55,20 @@ const PhotoChoice=(()=>{
     </div>
     <input type="range" min="0" max="100" step="any" id="draftAmount" aria-label="${t('调整豆量','Adjust bead count')}">
     <div class="range-ends"><span>${t('少量','Fewer beads')}</span><span>${t('精细','More detail')}</span></div>
-    <div class="prep-row" id="localControls"><button id="deviceCut" type="button">${t("本机抠图","Local cutout")}</button><button id="toon" aria-pressed="false">${t('本地卡通滤镜','Cartoon filter')}</button><span>${t('在本机处理，不消耗 AI 额度','On device · no AI credits')}</span></div>
+    <div class="prep-row" id="localControls"><button id="deviceCut" type="button">${t("本机抠图","Local cutout")}</button><button id="toon" aria-pressed="false">${t('本地卡通滤镜','Cartoon filter')}</button><span>${t('在本机处理，不消耗云端额度','On device · no AI credits')}</span></div>
     <p class="draft-note">${t('当前预览按原图计算。导入处理图后，会根据新轮廓重新计算豆量和板数。','Preview based on your original. We’ll recalculate beads and boards when you import an edit.')}</p>
     </div>
     <div id="aiOptions">
-     <div class="prep-row"><h3>${t('用自己的云端 AI','Use your own cloud AI')}</h3><span>${t('可多选','Optional · combine effects')}</span></div>
-     <div class="prep-actions"><button id="cut" aria-pressed="false">${t('去除背景','Remove background')}</button><button id="chibi" aria-pressed="false">${t('转 Q 版','Chibi')}</button></div>
-     <p id="portraitTip">${t('小图容易丢失五官细节。试试去背景、转 Q 版或增加豆量。','Small grids lose facial detail. Try a cutout, chibi or more beads.')}</p>
+     <div class="prep-row"><h3>${t('用自己的云端智能工具','Use your own cloud AI')}</h3><span>${t('可多选','Optional · combine effects')}</span></div>
+     <div class="prep-actions"><button id="cut" aria-pressed="false">${t('去除背景','Remove background')}</button><button id="chibi" aria-pressed="false">${t('转卡通形象','Chibi')}</button></div>
+     <p id="portraitTip">${t('小图容易丢失五官细节。试试去背景、转卡通形象或增加豆量。','Small grids lose facial detail. Try a cutout, chibi or more beads.')}</p>
      <div id="external" hidden>
       <div id="editModes" ${canAuto?'':'hidden'}>
        <button id="autoMode">${t('自动导入','Auto import')}</button>
        <button id="manualMode">${t('手动导入','Manual import')}</button>
       </div>
       <div id="autoPanel" hidden>
-       <div class="auto-line"><img alt="" width="24" height="24" src="./miniprogram/assets/ai/${gemini.icon}"><strong>Nano Banana 3</strong><small>1K · Puter</small></div>
+       <div class="auto-line"><img alt="" width="24" height="24" src="./miniprogram/assets/ai/${gemini.icon}"><strong>Nano Banana 3</strong><small>${t('约一千像素','1K')} · Puter</small></div>
        <p>${t('确认发送后，照片和提示词将交给 Puter 和 Replicate 处理。使用你的 Puter 额度，可能付费。','Confirm to send the photo and prompt to Puter and Replicate. Your Puter allowance or charges apply.')}</p>
       </div>
       <div class="provider-picker">
@@ -88,7 +88,7 @@ const PhotoChoice=(()=>{
       <p id="providerTip"></p>
       <a id="openAI" target="_blank" rel="noopener noreferrer"></a>
       <button id="sharePhoto" hidden>${t('系统分享照片和提示词','Share photo and prompt')}</button>
-      <button id="importAI">${t('导入 AI 结果','Import AI image')}<span>${t('也可粘贴或拖入','Or paste or drop here')}</span></button>
+      <button id="importAI">${t('导入处理结果','Import AI image')}<span>${t('也可粘贴或拖入','Or paste or drop here')}</span></button>
       </div>
       <input type="file" accept="image/png,image/jpeg,image/webp" hidden>
      </div>
@@ -137,12 +137,15 @@ const PhotoChoice=(()=>{
    const tool=automatic?gemini:tools[provider];
    draftKey=[automatic?'auto':provider,cut,chibi,level.long].join('-');
    const pad=settings.mode==='none'?0:2;
-   area.value=drafts.get(draftKey)??Handoff.prompt({cut,chibi,en,provider:tool.id,level:{...level,width:level.width-pad,height:level.height-pad}});
+   const suggested=Handoff.prompt({cut,chibi,en,provider:tool.id,level:{...level,width:level.width-pad,height:level.height-pad}});
+   area.value=drafts.get(draftKey)??(en?suggested:suggested
+    .replace('大头小身的 Q 版插画','大头小身的卡通插画').replace('透明 PNG','带透明背景的无损图片')
+    .replace('可下载的 PNG','可下载的无损图片').replace('<brief>','【处理要求】').replace('</brief>','').trim());
    q('#promptTitle').textContent=automatic?t('和 Nano Banana 3 说','Ask Nano Banana 3'):t('和 '+tool.name+' 说','Ask '+tool.name);
    q('#openAI').textContent=t('复制并打开 '+tool.name+' ↗','Copy & open '+tool.name+' ↗');
    q('#providerTip').textContent=tool.assist
-    ?t('仅辅助写提示词。把回复交给能编辑图片的 AI，保存出图后回来导入。使用你自己的账号额度。','Prompt help only. Use the reply in an image editor, then import the result. Your AI account limits apply.')
-    :t('用你的 AI 账号上传照片、粘贴提示词并发送。保存结果后回来导入。费用及额度由该平台决定。','Attach the photo and paste the prompt in your AI account. Save the result and import it here. Your plan and limits apply.');
+    ?t('仅辅助写提示词。把回复交给能编辑图片的智能工具，保存出图后回来导入。使用你自己的账号额度。','Prompt help only. Use the reply in an image editor, then import the result. Your AI account limits apply.')
+    :t('用你的云端账号上传照片、粘贴提示词并发送。保存结果后回来导入。费用及额度由该平台决定。','Attach the photo and paste the prompt in your AI account. Save the result and import it here. Your plan and limits apply.');
    checkPrompt();
    resizePrompt();
   }
@@ -195,7 +198,7 @@ const PhotoChoice=(()=>{
    external.hidden=!ai;q('#portraitTip').hidden=ai;
    q('#direct').disabled=auto.busy();
    if(ai&&automatic)auto.start();
-   q('#direct').textContent=ai?t('跳过 AI，用原图生成图纸','Skip AI · Use original'):t('直接生成拼豆图纸','Make pattern on device');
+   q('#direct').textContent=ai?t('跳过云端处理，用原图生成图纸','Skip AI · Use original'):t('直接生成拼豆图纸','Make pattern on device');
    renderDraft();
   }
   function toggleList(show){
@@ -208,7 +211,7 @@ const PhotoChoice=(()=>{
   }
   function select(i){
    provider=i;picker.innerHTML=logo(tools[i])+'<span aria-hidden="true">⌄</span>';
-   picker.setAttribute('aria-label',t('选择 AI，当前 ','Choose AI, currently ')+tools[i].name);
+   picker.setAttribute('aria-label',t('选择智能工具，当前 ','Choose AI, currently ')+tools[i].name);
    Array.from(list.children).forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));
    toggleList(false);status.textContent='';
   }
@@ -259,7 +262,7 @@ const PhotoChoice=(()=>{
      announce(t('复制未成功，请手动复制选中的提示词。','Select and copy the prompt manually.'));return;
     }
    }
-   if(area.isConnected&&text===area.value)announce(t('已复制。请在 AI 中附图并粘贴。','Copied. Attach the photo and paste in your AI app.'));
+   if(area.isConnected&&text===area.value)announce(t('已复制。请在所选工具中附图并粘贴。','Copied. Attach the photo and paste in your AI app.'));
   }
   q('#copyPrompt').onclick=copy;
   q('#openAI').onclick=e=>{if(!area.value.trim())e.preventDefault();else copy()};
@@ -277,7 +280,7 @@ const PhotoChoice=(()=>{
     const img=await decode(f);if(!valid()||(!local&&external.hidden))return;
     prepare(img,false);
     q('#revert').textContent=t('返回原图和提示词','Back to photo and prompt');q('#resultTip').textContent=cut&&!source.mask.includes(0)
-     ?t('没有检测到透明区域，背景会计入豆量。可换成透明 PNG。','No transparent pixels found. The background will count as beads. Try a transparent PNG.')
+     ?t('没有检测到透明区域，背景会计入豆量。可换成带透明背景的图片。','No transparent pixels found. The background will count as beads. Try a transparent PNG.')
      :t('已按处理图重新计算豆量，可以继续调整。','Bead count updated for this image. You can still adjust it.');
     refresh();body.scrollTop=0;
     requestAnimationFrame(()=>{if(!closed)q('#direct').focus({preventScroll:true})});
@@ -289,7 +292,7 @@ const PhotoChoice=(()=>{
    q('#direct').disabled=true;
    try{
     await useEdit(f,()=>id===revision);
-   }catch{if(id===revision)announce(t('请用有可见内容的 JPG、PNG 或 WebP，限 15 MB 和 4000 万像素。','Choose a visible JPG, PNG or WebP up to 15 MB and 40 MP.'))}
+   }catch{if(id===revision)announce(t('请用有可见内容的图片，限 15 兆字节 和 4000 万像素。','Choose a visible JPG, PNG or WebP up to 15 MB and 40 MP.'))}
    finally{reading=false;if(!closed){q('#direct').disabled=auto.busy();auto.render()}}
   }
   q('#importAI').onclick=()=>file.click();
