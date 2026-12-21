@@ -228,11 +228,30 @@ const words={
  "例如 50": "e.g. 50",
  "。": "."
 };
+Object.assign(words,{
+ '上传图片':'Choose image','上传的图片':'Selected image','小猫示例':'Sample cat','快速选择豆量':'Bead count presets',
+ '升级解锁两万颗豆':'Unlock 20,000 beads','调整豆量与图纸精细度':'Adjust bead count and detail',
+ '52点板数量分段':'52 × 52 pegboard thresholds','最多颜色数量':'Maximum colors',
+ '升级解锁全部色卡颜色':'Unlock all palette colors','升级解锁包边':'Unlock borders',
+ '轻点图纸全屏，再次轻点返回选项':'Tap to open the chart in full screen. Tap again to return.',
+ '拼豆图纸，可双指缩放或拖动':'Bead chart. Pinch to zoom or drag to move.',
+ '缩小':'Zoom out','放大':'Zoom in','升级解锁颜色分布定位':'Unlock color highlighting',
+ '生成失败，请换一张图片重试。':'Could not create the pattern. Try another image.',
+ '当前方案超过 20,000 颗，请降低精细度。':'This pattern exceeds 20,000 beads. Reduce the detail.',
+ '不填也可以，先用通用配色开始。':'Leave blank to start with a generic palette.'
+});
 function translate(s){
  if(typeof s!=='string'||!/[一-龥。]/.test(s))return s;
  const key=s.trim();
  if(words[key])return s.replace(key,words[key]);
- return s.replace(/黄豆豆/g,'Huangdoudou').replace(/小舞家/g,'Xiaowu').replace(/优肯/g,'Artkal').replace(/漫漫/g,'Manman').replace(/盼盼/g,'Panpan').replace(/咪小窝/g,'Mixiaowo').replace(/其他／通用豆子/g,'Other').replace(/^已计入 (\d+) 颗透明包边豆.*/,'Includes $1 clear border beads.').replace(/横(\d+)×纵(\d+)/g,'$1 across × $2 down').replace(/透明包边豆/g,'clear border beads').replace(/ 块(?= ·|$)/g,' boards').replace(/^已匹配 (.+?) · (\d+) 色版本.*$/,'$1 · $2 colors. Check codes against your bead bags.').replace(/^点击颜色单独定位.*?。/,'Tap a color to isolate it. Tap again to restore.').replace(/已计入 (\d+) 颗透明包边豆.*/,'Includes $1 clear beads.').replace(/剩余次数 · (\d+) 张/,'Credits · $1').replace(/方形铺板：/g,'Square layout ').replace(/ 板 × /g,' boards × ').replace(/ 块（横 (\d+) × 纵 (\d+)）/g,' ($1 across × $2 down)').replace(/图纸 (\d+×\d+) 格，含包边；保持原比例。/,'$1 cells including border. Aspect ratio preserved.').replace(/入门|均衡|精细/g,x=>words[x]).replace(/定位：/g,'Selected · ').replace(/分钟/g,'min').replace(/小时/g,'hr').replace(/种颜色| 色(?!号)/g,' colors').replace(/色号/g,'codes').replace(/颗/g,'beads').replace(/ 格/g,' cells');
+ return s.replace(/；从滑轨 ([\d.]+)% 起/g,' · from $1% on the slider')
+ .replace(/优先用已确认适配的 (\d+×\d+) 整板 × 1 块/g,'Fits one compatible $1 board')
+ .replace(/(\d+×\d+) 整板放不下，请使用下方拼板方案/g,'One $1 board is too small. Use the layout below.')
+ .replace(/识别到 (.+?)，但尚未收录该套装版本；当前可用 (\d+) 色版本。/,'This $1 set is unavailable. Choose the $2-color set.')
+ .replace(/(\d+)色/g,'$1 colors')
+ .replace(/通用编号，待匹配品牌/g,'Generic codes. Select a brand for product codes.')
+ .replace(/透明包边豆，色号待匹配/g,'Clear border beads (no product code)')
+ .replace(/黄豆豆/g,'Huangdoudou').replace(/小舞家/g,'Xiaowu').replace(/优肯/g,'Artkal').replace(/漫漫/g,'Manman').replace(/盼盼/g,'Panpan').replace(/咪小窝/g,'Mixiaowo').replace(/其他／通用豆子/g,'Other').replace(/^已计入 (\d+) 颗透明包边豆.*/,'Includes $1 clear border beads.').replace(/横(\d+)×纵(\d+)/g,'$1 across × $2 down').replace(/透明包边豆/g,'clear border beads').replace(/ 块(?= ·|$)/g,' boards').replace(/^已匹配 (.+?) · (\d+) 色版本.*$/,'$1 · $2 colors. Check codes against your bead bags.').replace(/^点击颜色单独定位.*?。/,'Tap a color to isolate it. Tap again to restore.').replace(/已计入 (\d+) 颗透明包边豆.*/,'Includes $1 clear beads.').replace(/剩余次数 · (\d+) 张/,'Credits · $1').replace(/方形铺板：/g,'Square layout ').replace(/ 板 × /g,' boards × ').replace(/ 块（横 (\d+) × 纵 (\d+)）/g,' ($1 across × $2 down)').replace(/图纸 (\d+×\d+) 格，含包边；保持原比例。/,'$1 cells including border. Aspect ratio preserved.').replace(/入门|均衡|精细/g,x=>words[x]).replace(/定位：/g,'Selected · ').replace(/分钟/g,'min').replace(/小时/g,'hr').replace(/种颜色| 色(?!号)/g,' colors').replace(/色号/g,'codes').replace(/颗/g,'beads').replace(/ 格/g,' cells').replace(/\b1 boards\b/g,'1 board');
 }
 if(typeof module!=='undefined')module.exports={words,translate};else window.BeadLocale={words,translate};
 })();

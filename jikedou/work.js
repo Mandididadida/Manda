@@ -86,9 +86,9 @@ function showMaker(p){
  makeNow.onclick=()=>{
   const d=workSheet(t('按颜色制作','Make by color'),t),q=s=>d.querySelector(s);
   q('section').innerHTML=`<div class="line"><span id="made"></span><span id="remaining"></span></div><progress></progress>
-  <div class="line"><select id="board" aria-label="Board"></select><button id="less">−</button><button id="more">＋</button></div>
+  <div class="line"><select id="board" aria-label="${t('拼板','Board')}"></select><button id="less">−</button><button id="more">＋</button></div>
   <div class="paper"><canvas></canvas></div><small id="saveNote"></small>
-  <div class="line"><i></i><select id="paint" aria-label="Color"></select><button id="allColor" class="go"></button></div>
+  <div class="line"><i></i><select id="paint" aria-label="${t('颜色','Color')}"></select><button id="allColor" class="go"></button></div>
   <div class="line"><button id="undoMake">${t('撤销','Undo')}</button><button id="nextColor">${t('下一未完成色 →','Next unfinished →')}</button></div>`;
   const board=q('#board'),paint=q('#paint'),canvas=q('canvas'),ctx=canvas.getContext('2d'),past=[];
   const {columns,rows}=BeadBoards.plan(p.width,p.height);
