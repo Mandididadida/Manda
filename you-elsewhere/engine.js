@@ -1,5 +1,5 @@
 import {world,setting,personalize} from './worlds.js?v=41';import {spaces,exit} from './map.js?v=41';
-import {job,tasks} from './paths.js?v=45';
+import {job,tasks} from './paths.js?v=47';
 export const PEOPLE = [
  {id:'alex',name:'Alex',role:'新能源项目协调者',color:'#cf773e',mark:'A',bio:'正在把能源数据变成社区居民能看懂的信息。技术不是他唯一关心的事，沟通同样重要。',invite:'社区能源说明图',message:'那张图终于让大家愿意停下来问问题了。谢谢你。'},
  {id:'noah',name:'Noah',role:'社区花园组织者',color:'#65824e',mark:'N',bio:'负责街区花园与志愿者活动，希望第一次来的人也能自在参与。',invite:'花园新手指引',message:'这周来了三位新志愿者，大家直接拿着你的指引开始了。'},
@@ -65,7 +65,7 @@ export function act(input,action){const s=copy(input);const {type,id}=action;
   const o=options(s).find(x=>x.id===id);if(!o)throw Error('请选择当前可用的选项。');cost(s,o.e,o.t,o.c);
   if(s.phase==='main'){
    if(job)gain(s,0,1);s.main.push({month:s.month,id,title:o.title});note(s,`主线：${o.title}。`);
-   if(s.month===3){s.works.push({kind:'main',title:TOPICS[s.main[0].id],format:FORMATS[id],method:METHODS[s.main[1].id]});job?note(s,o.title):note(s,'整理了第一份学期探索成果，仍可继续调整方向。');}
+   if(s.month===3){s.works.push({kind:'main',briefId:s.main[0].id,title:TOPICS[s.main[0].id],format:FORMATS[id],method:METHODS[s.main[1].id]});job?note(s,o.title):note(s,'整理了第一份学期探索成果，仍可继续调整方向。');}
    if(s.month===1){s.phase='event';s.pending={type:'welcome',person:world?.contact||newPerson(s,'welcome')};}else{s.phase='explore';s.pending=null;}
   }else{
    const p=s.pending;

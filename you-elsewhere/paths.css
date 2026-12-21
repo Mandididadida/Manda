@@ -124,3 +124,39 @@
 .rpeople{flex-wrap:wrap;min-height:56px}.rpeople i{width:54px;height:54px;border-radius:50%;background-size:275%;background-position:87% 19%;outline:2px solid #dccba9}
 @media(max-width:950px){.rproject{display:block}.rstats{font-size:15px}.rbar{font-size:12px}}
 @media(min-width:951px){.rproject{min-height:165px}.rcard .rproject h3{line-height:1.15;margin-bottom:6px}}
+#app:has(.season47){overflow:auto;display:block;background:radial-gradient(ellipse at top,#456552,#142f28)}
+.season47{width:min(100%,1720px);padding:0 3% 30px;margin:auto;color:#fff8e7}
+.rpair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2vw;margin-bottom:22px}
+.season47 .rcard{--ink:#30634d;overflow:hidden;overflow-wrap:anywhere;color:#213f36;background:#fffbef;border-radius:24px;box-shadow:0 8px 20px #10291d55}
+.season47 .rcity{--ink:#914029}
+.rline{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.rtop,.rbottom{padding:14px 0}.rtop strong{font:bold 26px Georgia}
+.season47 button{border-radius:28px}.season47 .primary,.rtop button{color:#244535;background:#ffe4ab;border:1px solid #ecc585;box-shadow:none}
+#app button[data-compare]:disabled{color:#646963;background:#d4d6d0;box-shadow:none;cursor:not-allowed;opacity:1;border:1px solid #c4c6c0}
+.season47 .rbody{display:grid;gap:18px;padding:20px 4%}
+.rbody h3{font:bold 24px Georgia;margin:5px 0}
+.season47 small{font-size:14px;font-weight:700}
+.rbody small{color:var(--ink)}
+.rwork{background:#f3eddc;border-radius:16px;overflow:hidden;padding:14px 16px 0;font-size:15px}
+.rwork+.rwork{margin-top:12px}
+.rsteps{display:flex;gap:5px;margin:13px 0;text-align:center;font-size:14px}
+.rsteps span{flex:1}.rsteps span:before{content:'';display:block;height:10px;background:#dcd8c9;border-radius:6px;margin-bottom:5px}
+.rsteps .regular:before{background:#41715b}.rsteps .coffee:before{background:#d79927}.rsteps .push:before{background:#bf4836}
+.rcost{padding:14px 16px;background:#e3ecdc;margin:0 -16px;min-height:108px}
+.rcost.rested{background:#fff0cc;color:#714918}.rcost.ill{background:#ffe1d5;color:#922e20}
+.rcost small{color:inherit}.rcost b{font:bold 19px Georgia}.losses{margin:10px 0}.losses b{font-size:22px}
+.rcontacts,.rend{border-top:1px solid #dacfb8;padding-top:12px}
+.rcontacts{display:grid;grid-template-columns:1fr 1fr;gap:12px}.rcontacts small{display:block;margin-bottom:8px}
+.season47 textarea{width:100%;display:block;border-radius:14px;margin-top:10px;min-height:75px;padding:12px}
+@media(min-width:1000px){
+.single47 .rbody{grid-template-columns:1fr 1fr;padding:2.2%;gap:26px}
+.single47 .rhero{height:clamp(165px,25vh,270px)}
+.single47 .rstudios{grid-area:1/2/3/3}
+.single47 .rwork{padding-top:22px}.single47 .rsteps{margin:22px 0}.single47 .rcost{padding:22px 16px}.single47 .losses{margin:18px 0}
+}
+@media(max-width:800px){.rpair{grid-template-columns:1fr}.rhero{min-height:130px}.rsteps,.rbar{font-size:12px}.rbody .rstats{grid-template-columns:42% 1fr}.rslots i{width:4cqw}.rcontacts{font-size:14px}}
+.season47 button.secondary{color:#214535;background:#fff7df}
+.rwork .miniProject{float:right;width:72px;height:37px;border-radius:7px;object-fit:cover;margin:3px 0 0 6px}
+.rwork .rsteps{clear:both}
+.rwork h3{min-height:35px}
+@media(min-width:1000px){.single47 .rstudios:has(.rwork:only-child) .rwork{min-height:100%}}

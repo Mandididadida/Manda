@@ -1,3 +1,4 @@
+import {studioTitle} from "./studio-record.js"
 const en=globalThis.document?.documentElement.lang.startsWith('en')??true
 const t=(a,b)=>en?a:b
 const safe=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
@@ -5,7 +6,7 @@ const stages=t(['Idea','Plan','Prototype','Testing','Publication'],['想法','�
 const month=m=>en?['Sep','Oct','Nov'][m-1]:m+8+'月'
 export function summarize(s,job){
  const done=[],paused=[],ended=[],events=[]
- const title=i=>i?t('Collaboration ','合作项目 ')+i:job?t('Audio player','音频播放器'):t('Sustainable packaging','可持续包装')
+ const title=i=>studioTitle(s,job,i)
  const edition=s.edition||0
  for(let i=0;i<edition;i++)done.push(title(i))
  if(s.stage===5)done.push(title(edition))

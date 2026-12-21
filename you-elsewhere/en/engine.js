@@ -1,5 +1,5 @@
 import {world,setting,personalize} from '../worlds.js?v=41';import {spaces,exit} from '../map.js?v=41';
-import {job,tasks} from '../paths.js?v=45';
+import {job,tasks} from '../paths.js?v=47';
 export const PEOPLE = [
  {id:'alex',name:'Alex',role:'Renewable energy coordinator',color:'#cf773e',mark:'A',bio:'He turns energy data into information residents can understand. Communication matters to him as much as technology.',invite:'Community energy guide',message:'Your guide got people to stop and ask questions. Thank you.'},
  {id:'noah',name:'Noah',role:'Community garden organizer',color:'#65824e',mark:'N',bio:'He runs a neighborhood garden and volunteer events, helping newcomers feel welcome.',invite:'Garden starter guide',message:'Three new volunteers joined this week and got started with your guide.'},
@@ -65,7 +65,7 @@ export function act(input,action){const s=copy(input);const {type,id}=action;
   const o=options(s).find(x=>x.id===id);if(!o)throw Error('Choose an available option.');cost(s,o.e,o.t,o.c);
   if(s.phase==='main'){
    if(job)gain(s,0,1);s.main.push({month:s.month,id,title:o.title});note(s,`Main task: ${o.title}.`);
-   if(s.month===3){s.works.push({kind:'main',title:TOPICS[s.main[0].id],format:FORMATS[id],method:METHODS[s.main[1].id]});job?note(s,o.title):note(s,'Created a first record of the term’s exploration. The direction can still change.');}
+   if(s.month===3){s.works.push({kind:'main',briefId:s.main[0].id,title:TOPICS[s.main[0].id],format:FORMATS[id],method:METHODS[s.main[1].id]});job?note(s,o.title):note(s,'Created a first record of the term’s exploration. The direction can still change.');}
    if(s.month===1){s.phase='event';s.pending={type:'welcome',person:world?.contact||newPerson(s,'welcome')};}else{s.phase='explore';s.pending=null;}
   }else{
    const p=s.pending;

@@ -1,8 +1,8 @@
+import {studioTitle as name,studioId} from "./studio-record.js"
 import {entry,exit} from './map.js?v=41'
 const en=document.documentElement.lang.startsWith('en')
 const t=(a,b)=>en?a:b
 const stages=t(['Sketch the idea','Plan the work','Build a prototype','Test with people','Publish'],['画出想法','制定方案','制作原型','邀请试用','发布成品'])
-const name=(s,job)=>s.edition?t('Collaboration ','合作项目 ')+s.edition:job?t('Audio player','音频播放器'):t('Sustainable packaging','可持续包装')
 export function taskLink(s){
  if(!s.studioVisited)return ''
  const n=s.stage||0
@@ -13,9 +13,10 @@ const locked=s=>s.sickMonth===s.month
 const available=s=>s.energy===0&&s.coins>=1&&s.time>=1&&s.coffeeMonth!==s.month&&!locked(s)
 const log=(s,text)=>s.log.push({month:s.month,text})
 function finishStep(s,job,effort='regular'){
+ s.studioId??=studioId(s,job)
  const i=s.stage||0
  s.stage=i+1
- s.log.push({month:s.month,text:name(s,job)+' · '+stages[i]+' ✓',series:s.edition||0,step:i+1,effort})
+ s.log.push({month:s.month,text:name(s,job)+' · '+stages[i]+' ✓',series:s.edition||0,step:i+1,effort,projectId:s.studioId,healthLost:effort==="push"?Math.min(2,s.health):0,timeLost:effort==="push"?s.time:0})
 }
 export function stepStudio(s,action,job){
  const n=s.stage||0
@@ -36,6 +37,7 @@ export function stepStudio(s,action,job){
    s.energy=1
    leaveStudio(s)
    log(s,t('Rested and returned to the map with 1 Energy.','完成休养，恢复 1 点精力，返回地图。'))
+   s.log.at(-1).recovered=true
   }
   return
  }

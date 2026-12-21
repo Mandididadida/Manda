@@ -1,14 +1,14 @@
 import {reportArt} from './report-art.js'
-import {outcomes} from './outcomes.js?v=45'
-import {studio,stepStudio,taskLink} from './studio.js?v=41'
+import {outcomes} from './outcomes.js?v=47'
+import {studio,stepStudio,taskLink} from './studio.js?v=47'
 import {world,setting,question,slot,city,art} from './worlds.js?v=41';import {pos,landscape,follow,hint,medal} from './map.js?v=41';
-import {route,job,briefs,jobDesc,pathName,hub,home,comparison} from './paths.js?v=45';
+import {route,job,briefs,jobDesc,pathName,hub,home,comparison,season,compareButton} from './paths.js?v=47';
 
 import {ATLAS_ROSTER} from '/Manda/you-elsewhere/atlas-roster.js?v=12';
 import {loadSave,writeSave} from './shared-save.js?v=32';
 const LOCALE='zh';
 import {choiceArt, migrateFeedbackArt} from './choice-art.js?v=7';
-import {PEOPLE,TILES,INNER,TILE_LABEL,TOPICS,METHODS,FORMATS,fresh,act,options,canAfford,rewind,copy,movementPath} from './engine.js?v=45';
+import {PEOPLE,TILES,INNER,TILE_LABEL,TOPICS,METHODS,FORMATS,fresh,act,options,canAfford,rewind,copy,movementPath} from './engine.js?v=47';
 const $=s=>document.querySelector(s);
 let state,archives=[],mutedMotion=false,extra=null,rolling=false,revealing=false,toastTimer,feedback=null,visualPosition=null,sideTab='mission',reportTab='overview',reportMonth=1,recordPage=0,archivePage=0,peoplePage=0,projectPage=0,journalPage=0,helpPage=0;
 try{const saved=loadSave(slot,LOCALE);state=saved?.state?.v===1?saved.state:null;archives=saved?.archives||[];mutedMotion=saved?.mutedMotion||false;feedback=saved?.feedback||null;const ui=saved?.ui||{};sideTab=ui.sideTab||sideTab;reportTab=ui.reportTab||reportTab;reportMonth=ui.reportMonth||reportMonth;recordPage=ui.recordPage||0;archivePage=ui.archivePage||0;peoplePage=ui.peoplePage||0;projectPage=ui.projectPage||0;extra=ui.extra||null;}catch{}
@@ -36,11 +36,15 @@ function game(){if(state.studioOpen)return header()+studio(state,job);const main
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-compare]')
  if(!b)return
- if(b.dataset.compare==='open')$('#app').innerHTML=header()+'<main class="report compare-view">'+comparison()+'</main>'
+ if(b.disabled)return
+ reportTab='overview'
+ if(b.dataset.compare==='open')$('#app').innerHTML=header()+comparison()
  else render(false)
+ $('#app').scrollTop=0
  window.scrollTo(0,0)
 })
 function report(s=state,archived=false){
+ if(!archived&&reportTab==='overview')return header()+season(s)
  const work=s.works.find(w=>w.kind==='main');
  const tabs=[['overview','秋天概览'],['people','相遇与合作'],['timeline','逐月记录'],['branches','换一种选择']];
  let content='';
@@ -51,7 +55,7 @@ function report(s=state,archived=false){
  content=`<section class="record-view"><div class="month-tabs">${[1,2,3].map(m=>`<button class="secondary" data-action="report-month" data-id="${m}" aria-pressed="${reportMonth===m}">${m+8}月</button>`).join('')}</div><h2>${esc(s.main.find(x=>x.month===reportMonth)?.title||'本月记录')}</h2><div class="log-lines">${logs.slice(recordPage*3,recordPage*3+3).map(l=>`<p>${esc(l.text)}</p>`).join('')}</div><div class="pagination"><button class="plain" data-action="record-prev" ${recordPage===0?'disabled':''}>上一页</button><span>${recordPage+1} / ${pages}</span><button class="plain" data-action="record-next" ${recordPage===pages-1?'disabled':''}>下一页</button></div></section>`;
  }
  if(reportTab==='branches')content=`<section><h2>如果那时，换一种选择。</h2><p class="muted">从该月开始前重玩，原分支保留。同月骰子与抽取线索保持稳定，后续结果按新选择重新计算。</p>${!archived?`<div class="branch-row">${[1,2,3].map(m=>`<button class="secondary" data-action="rewind" data-id="${m}">回到 ${m+8}月</button>`).join('')}</div>`:'<p>返回当前旅程后，可以建立新分支。</p>'}</section><section><h2>保留的分支</h2>${archives.slice(archivePage*3,archivePage*3+3).map((a,i)=>`<div class="saved-report"><strong>${esc(a.branch)}</strong><button class="plain" data-action="archive" data-id="${archivePage*3+i}">查看</button></div>`).join('')||'<p class="muted">建立新分支时，当前完整记录会保存在这里。</p>'}${archives.length>3?`<div class="pagination"><button class="plain" data-action="archive-prev" ${archivePage===0?'disabled':''}>上一页</button><span>${archivePage+1}/${Math.ceil(archives.length/3)}</span><button class="plain" data-action="archive-next" ${(archivePage+1)*3>=archives.length?'disabled':''}>下一页</button></div>`:''}</section>`;
- return `${header()}<main class="report"><div class="report-heading"><div><p class="season-label">2027 · 9—11月 · ${esc(pathName())} · ${esc(s.branch)}</p><h1>这个秋天，你留下了什么。</h1></div>${archived?`<span class="tag">${archived?'已保存的分支':'三个月试玩完成'}</span>`:'<button class="primary" data-compare="open">对比两条道路</button>'}</div><nav class="report-tabs" aria-label="秋天报告">${tabs.map(([id,label])=>`<button data-action="report-tab" data-id="${id}" aria-pressed="${reportTab===id}">${label}</button>`).join('')}</nav><div class="report-body ${reportTab}">${content}</div><div class="report-actions"><button class="primary" data-action="${archived?'back-report':'new-confirm'}">${archived?'回到当前旅程':'重新开始一个秋天'}</button><button class="secondary" data-action="export">下载记录</button><p class="muted">未来仍然开放。</p></div></main>`;
+ return `${header()}<main class="report"><div class="report-heading"><div><p class="season-label">2027 · 9—11月 · ${esc(pathName())} · ${esc(s.branch)}</p><h1>这个秋天，你留下了什么。</h1></div>${archived?`<span class="tag">${archived?'已保存的分支':'三个月试玩完成'}</span>`:compareButton()}</div><nav class="report-tabs" aria-label="秋天报告">${tabs.map(([id,label])=>`<button data-action="report-tab" data-id="${id}" aria-pressed="${reportTab===id}">${label}</button>`).join('')}</nav><div class="report-body ${reportTab}">${content}</div><div class="report-actions"><button class="primary" data-action="${archived?'back-report':'new-confirm'}">${archived?'回到当前旅程':'重新开始一个秋天'}</button><button class="secondary" data-action="export">下载记录</button><p class="muted">未来仍然开放。</p></div></main>`;
 }
 function optionButtons(){return options(state).map(o=>`<button class="option" data-choice="${o.id}" ${canAfford(state,o)?'':'disabled'}><strong>${esc(o.title)}</strong><p>${esc(o.desc)}</p><span class="cost ${o.e+o.t+o.c===0?'free':''}">${[o.e?`${o.e} Energy`:'',o.t?`${o.t} 时间`:'',o.c?`${o.c} 金币`:''].filter(Boolean).join(' · ')||'无需额外资源'}${canAfford(state,o)?'':' · 当前资源不足'}</span></button>`).join('');}
 function eventContent(){if(state.phase==='event'&&['welcome','meet'].includes(state.pending?.type)&&meta(state.pending.person))return encounterContent();let title,desc,eyebrow,portrait='';if(state.phase==='main'){
@@ -107,7 +111,7 @@ function makeFeedback(before,action,selected){
  return {title,text,next,art,changes,heart:related?`${meta(related.id).name} · ${'♥'.repeat(related.hearts)}${'♡'.repeat(3-related.hearts)}`:null};
 }
 function showFeedback(){showModal(`<div class="feedback-layout"><div class="feedback-art"><img src="${feedback.art}${feedback.art.includes('?')?'&':'?'}v=10" width="1536" height="1024" alt="${esc(feedback.title)}：Maya 的选择结果插画"><span>这一刻 · ${8+state.month}月</span></div><div class="feedback-copy"><p class="eyebrow">CHOICE, THEN A LITTLE CHANGE</p><h2 id="dialog-title">${esc(feedback.title)}</h2><p>${esc(feedback.text)}</p><div class="feedback-deltas">${feedback.changes.map(c=>`<span class="${c.value>0?'gain':'spent'}">${c.label} ${c.value>0?'+':''}${c.value}</span>`).join('')||'<span>资源没有变化</span>'}${feedback.heart?`<span>${feedback.heart}</span>`:''}</div><p class="next-hint">${esc(feedback.next)}</p><button class="primary" data-action="feedback-next">继续旅程</button></div></div>`);$('#modal').classList.add('feedback-modal');}
-function run(action){if(rolling||feedback)return;try{const before=copy(state),selected=action.type==='choose'?options(state).find(o=>o.id===action.id):null;state=act(state,action);if(before.phase!=='main'&&!state.studioOpen&&!['start','next'].includes(action.type))feedback=makeFeedback(before,action,selected);save();closeModal();render();}catch(e){toast(e.message);}}
+function run(action){if(rolling||feedback)return;try{const before=copy(state),selected=action.type==='choose'?options(state).find(o=>o.id===action.id):null;state=act(state,action);if(state.phase==='report')reportTab='overview';if(before.phase!=='main'&&!state.studioOpen&&!['start','next'].includes(action.type))feedback=makeFeedback(before,action,selected);save();closeModal();render();}catch(e){toast(e.message);}}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 async function rollAndMove(){
  if(rolling||feedback||state.phase!=='explore')return;
