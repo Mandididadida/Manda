@@ -26,18 +26,18 @@ const get=i=>{const raw=JSON.parse(localStorage.getItem(saveKey(i))||'null');ret
 const safe=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
 export function hub(){
 const n=names(),done=[get(0),get(1)]
-return '<main class="intro"><section><p class="eyebrow">'+t('MAYA’S FIRST AUTUMN · SEPTEMBER – NOVEMBER','MAYA 的第一个秋天 · 9 至 11 月')+'</p><h1>'+t('What if you tried<br><em>another kind of life?</em>','如果先试着，<br><em>过另一种生活。</em>')+'</h1><p class="lede">'+t('Type your own paths or tap the gray examples to use them.','自由输入两条路线，或点一下灰色示例直接采用。')+'</p><form id="paths">'+[0,1].map(i=>{const example=i?t('Full-time job','全职工作'):t('Graduate school','读研究生');return '<div class="pathfield"><label for="p'+i+'">'+(i?t('Path B','路线 B'):t('Path A','路线 A'))+'</label><div class="entry"><input id="p'+i+'" maxlength="45" autocomplete="off" name="p'+i+'" required placeholder=" "><button class="example" type="button" data-example="'+i+'">'+example+'</button></div></div>'}).join('')+fields()+(done.some(s=>s?.started)?'<details class="savedPaths"><summary>'+t('Saved journeys','已有存档')+'</summary>'+done.map((s,i)=>s?.started?'<button type="button" class="secondary" data-path="'+i+'">'+safe(n[i])+' · '+(s.phase==='report'?t('Report','报告'):t('Resume','继续'))+'</button>':'').join('')+'</details>':'')+'</section><div class="twomap"><img src="/Manda/you-elsewhere/assets/inspiration.png" alt=""></div></main>'
+return '<main class="intro"><section><p class="eyebrow">'+t('MAYA’S FIRST AUTUMN · SEPTEMBER – NOVEMBER','MAYA 的第一个秋天 · 9 至 11 月')+'</p><h1>'+t('What if you tried<br><em>another kind of life?</em>','如果先试着，<br><em>过另一种生活。</em>')+'</h1><p class="lede">'+t('Enter your own paths or leave the examples as they are.','输入自己的路线，留空时将使用灰色示例。')+'</p><form id="paths">'+[0,1].map(i=>{const example=i?t('Full-time job','全职工作'):t('Graduate school','读研究生');return '<div class="pathfield"><label for="p'+i+'">'+(i?t('Path B','路线 B'):t('Path A','路线 A'))+'</label><div class="entry"><input id="p'+i+'" maxlength="45" autocomplete="off" name="p'+i+'" placeholder=" "><button class="example" type="button" data-example="'+i+'">'+example+'</button></div></div>'}).join('')+fields()+(done.some(s=>s?.started)?'<details class="savedPaths"><summary>'+t('Saved journeys','已有存档')+'</summary>'+done.map((s,i)=>s?.started?'<button type="button" class="secondary" data-path="'+i+'">'+safe(n[i])+' · '+(s.phase==='report'?t('Report','报告'):t('Resume','继续'))+'</button>':'').join('')+'</details>':'')+'</section><div class="twomap"><img src="/Manda/you-elsewhere/assets/inspiration.png" alt=""></div></main>'
 }
 globalThis.document?.addEventListener('submit',e=>{
 if(e.target.id!=='paths')return
 e.preventDefault()
 const n=['p0','p1'].map((k,i)=>{
  const input=e.target.elements[k]
- input.value=input.value.trim()
+ input.value=input.value.trim()||input.nextElementSibling.textContent
  return input.value
 })
 if(n.some(x=>!x)||n[0].toLowerCase()===n[1].toLowerCase())return alert(t('Enter two different paths.','请输入两个不同的方向。'))
-if(e.submitter?.id==='buildWorlds')preview(n)
+preview(n)
 })
 globalThis.document?.addEventListener('click',e=>{
 const example=e.target.closest('[data-example]')
@@ -65,7 +65,7 @@ function studioPanel(r){
  const status=stage===5?t('Published','已发布'):stage?t('On hold','搁置中'):t('Not started','未开始')
  const labels=t(['Idea','Plan','Prototype','Test','Publish'],['想法','方案','原型','测试','发布'])
  const title=ill?(stage===5&&steps[4]==='push'?t('Published, then fell ill','发布后生病'):t('Worked through exhaustion','透支后生病')):coins?t('Coffee & recovery','咖啡与休养'):t('No borrowed energy','未透支精力')
- return `<section class="rwork"><div class="rline"><small>${t('STUDIO','工作室')}</small><b>${status}　${stage}/5</b></div>
+ return `<section class="rwork"><div class="rline"><small>${t('STUDIO PROJECT','工作室项目')}</small><b>${status}　${stage}/5</b></div>
  <h3>${stage===5&&r.art?'<img class="miniProject" alt="" src="/Manda/you-elsewhere/assets/reports/'+r.art+'.jpg">':''}${safe(r.name)}</h3>
  <div class="rsteps">${labels.map((v,i)=>'<span class="'+(steps[i]||(i<stage?'regular':''))+'">'+v+'</span>').join('')}</div>
  <div class="rcost ${ill?'ill':coins?'rested':''}"><div class="rline"><b>${title}</b><small>${t('Coffee','咖啡')} × ${coins} · ${t('Required rest','强制休养')} × ${rests} · ${t('Illness','生病')} × ${ill}</small></div>
@@ -73,7 +73,7 @@ function studioPanel(r){
  ${steps.map((v,i)=>v==='coffee'?t('Coffee at ','咖啡用于')+labels[i]:v==='push'?t('Pushed through ','硬撑完成')+labels[i]:'').filter(Boolean).join(' · ')}`:
  stage?t('Studio energy used · ','工作室消耗精力 · ')+stage:t('No studio steps taken.','尚未推进工作室项目。')}</div></section>`
 }
-function card(s,i,scale,single){
+function card(s,i,scale,single,ready){
  const n=names()
  const main=s.works.find(w=>w.kind==='main')
  const image=reportArt(s,i===index?job:!job)
@@ -85,6 +85,7 @@ function card(s,i,scale,single){
  return `<article class="rcard ${work?'rcity':''}">
  <div class="rhero" style="background-image:linear-gradient(transparent,#132d29eb),url(/Manda/you-elsewhere/assets/${work?'job':'grad'}-scene.png)">
  <small>${i?'B':'A'} · ${work?'San Francisco':'Berkeley'}</small>
+ ${single?`<div class="rheroControls"><strong>${t('Your autumn','你的秋天')} · ${ready?2:1}/2</strong>${compareButton()}</div>`:""}
  <h3>${safe(n[i]||(work?t('Full-time job','全职工作'):t('Graduate school','读研')))}</h3></div>
  <div class="rbody">
  <div class="rproject">${image?'<img src="'+image+'" alt="">':''}<div><small>${work?t('CLIENT BRIEF','客户委托'):t('CAMPUS RESEARCH','校园研究')}</small><h3>${safe(main?.title||s.main[0]?.title||'—')}</h3>
@@ -98,8 +99,8 @@ function card(s,i,scale,single){
 }
 export function season(s){
  const other=get(1-index),ready=other?.phase==='report'
- return `<main class="season47 single47"><div class="rline rtop"><strong>${t('Your autumn','你的秋天')} · ${ready?2:1}/2</strong>${compareButton()}</div>
- ${card(s,index,10,true)}
+ return `<main class="season47 single47">
+ ${card(s,index,10,true,ready)}
  <div class="rline rbottom"><button class="secondary" data-action="report-tab" data-id="people">${t('Projects, journal & replay','项目、日志和回溯')}</button>
  ${ready?t('Both paths are ready to compare.','两条路线均已完成，可对比。'):t('Finish the other path to unlock comparison.','完成另一条路线后解锁对比。')}
  <button class="primary" data-path="${1-index}">${ready?t('View other report','查看另一份报告'):t('Explore ','体验 ')+safe(names()[1-index])} →</button></div></main>`

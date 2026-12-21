@@ -1,5 +1,5 @@
 import {world,setting,personalize} from '../worlds.js?v=41';import {spaces,exit} from '../map.js?v=41';
-import {job,tasks} from '../paths.js?v=47';
+import {job,tasks} from '../paths.js?v=48';
 export const PEOPLE = [
  {id:'alex',name:'Alex',role:'Renewable energy coordinator',color:'#cf773e',mark:'A',bio:'He turns energy data into information residents can understand. Communication matters to him as much as technology.',invite:'Community energy guide',message:'Your guide got people to stop and ask questions. Thank you.'},
  {id:'noah',name:'Noah',role:'Community garden organizer',color:'#65824e',mark:'N',bio:'He runs a neighborhood garden and volunteer events, helping newcomers feel welcome.',invite:'Garden starter guide',message:'Three new volunteers joined this week and got started with your guide.'},
