@@ -1,5 +1,5 @@
 import {day,room,spend,offer,enter,details,t} from '../season.js'
-import {world,setting,personalize} from '../worlds.js?v=49';import {spaces,exit} from '../map.js?v=49';
+import {world,setting,personalize} from '../worlds.js?v=49';import {spaces,exit} from '../map.js?v=50';
 import {job,tasks} from '../paths.js?v=49';
 export const PEOPLE = [
  {id:'alex',name:'Alex',role:'Renewable energy coordinator',color:'#cf773e',mark:'A',bio:'He turns energy data into information residents can understand. Communication matters to him as much as technology.',invite:'Community energy guide',message:'Your guide got people to stop and ask questions. Thank you.'},

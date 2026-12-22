@@ -1,3 +1,4 @@
+import {sprite} from './wardrobe.js?v=50'
 import {job,art,city,world} from './worlds.js?v=49'
 const boards=[
 [[115,344],[175,362],[238,369],[300,363],[360,351],[420,345],[480,351],[541,364],[603,370],[665,364],[724,344],[769,313],[791,271],[781,229],[749,196],[697,179],[641,174],[586,179],[530,187],[474,193],[418,195],[362,192],[306,185],[250,176],[195,171],[140,175],[89,191],[53,221],[41,265],[63,310]],
@@ -89,7 +90,7 @@ ${g||n===1?`<path d="M-18 -31Q-18 -35 -13 -35H13Q18 -35 18 -31V-21Q18 -17 13 -17
  <defs><linearGradient id="shine" x2="0" y2="1"><stop stop-color="white" stop-opacity=".28"/><stop offset="1" stop-color="#67200b" stop-opacity=".16"/></linearGradient></defs>
  <image href="${bg}" width="1672" height="941" preserveAspectRatio="none"/>${tiles}
  <g class="pawn" transform="translate(${x} ${y-37})"><ellipse cy="37" rx="44" ry="30" fill="#ffca4260" stroke="#fff6ba" stroke-width="5"/>
- <image href="${base}maya-comic.png" x="-60" y="-144" width="125" height="187"/>
- <path d="M-12 -163H12L0 -147Z" fill="#ffc956" stroke="white" stroke-width="2"/></g></svg>
+ ${sprite(job?4:0,37,job?158:183)}
+ <path transform="translate(0 ${job?25:0})" d="M-12 -163H12L0 -147Z" fill="#ffc956" stroke="white" stroke-width="2"/></g></svg>
  <button class="cam" data-camera aria-label="${en?'Toggle zoom':'缩放地图'}">⊞ ±</button><output class="mapHint" hidden></output>`
 }

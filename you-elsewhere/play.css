@@ -32,7 +32,7 @@ body:has(.game-shell,.workroom) #app{height:100dvh;display:block;overflow:hidden
 .game-shell .stat.energy b:before{content:'ϟ ';color:#637b34}
 .game-shell .stat.health b:before{content:'♥ ';color:#bc462d}
 .game-shell .topline>div:first-child{display:flex;align-items:center;gap:10px}
-.game-shell .topline>div:first-child:before{content:'';width:48px;height:48px;border-radius:100%;margin:-9px 0 -9px -16px;background:#e8b667 url(assets/maya-comic.png) center 2%/185% auto no-repeat;border:2px solid #a86d26}
+.game-shell .topline>div:first-child:before{content:'';width:48px;height:48px;border-radius:100%;margin:-9px 0 -9px -16px;background:#e8b667 url(assets/v50/maya0.png) center 2%/310% auto no-repeat;border:2px solid #a86d26}
 .game-shell .season-label{max-width:26vw;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
 @media(max-width:750px){.game-shell .season-label{max-width:75vw}#app .game-shell .stat{padding:7px 10px}}
 #paths .settings,.savedPaths{margin:14px 0;color:#315845}
@@ -50,3 +50,4 @@ body:has(.game-shell,.workroom) #app{height:100dvh;display:block;overflow:hidden
 @media(max-width:700px){#app .game-shell .board-actions button{padding:8px 12px;font-size:16px}}
 .dayFlip{position:fixed;top:23%;left:50%;translate:-50% 0;z-index:15;pointer-events:none;background:#fff1d5;color:#254435;padding:.4em 1em;border:2px solid #cf994b;border-radius:30px;font:bold 24px Georgia;animation:drift .95s ease-out both}
 @keyframes drift{0%{opacity:0;transform:translateY(14px)}30%,75%{opacity:1}100%{opacity:0;transform:translateY(-28px)}}
+.game-shell:has([data-outfit="4"]) .topline>div:first-child:before{background-image:url(assets/v50/maya4.png);background-position:52% 2%}
