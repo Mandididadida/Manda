@@ -1,15 +1,15 @@
-import {job,art,city,world} from './worlds.js?v=41'
-const campus=[[393,709],[487,725],[580,732],[683,722],[802,699],[921,697],[1039,723],[1154,732],[1271,719],[1377,679],[1454,614],[1481,537],[1440,466],[1355,432],[1251,430],[1147,442],[1043,455],[939,459],[835,455],[731,449],[627,439],[523,424],[419,414],[315,413],[231,438],[184,481],[172,535],[192,591],[235,641],[301,679]]
-const sf=[[324,726],[448,741],[573,743],[698,738],[823,729],[948,719],[1073,709],[1198,697],[1318,675],[1416,624],[1456,548],[1449,475],[1394,392],[1309,348],[1210,328],[1109,327],[1008,332],[907,335],[806,331],[705,325],[604,321],[503,325],[402,334],[301,355],[207,391],[133,444],[87,514],[95,591],[151,655],[231,698]]
-const main=job?sf:campus
-export const entry=job?9:10, exit=entry+1
-export const pos=(i,inner=false)=>main[inner?entry:i]||main[0]
-export const spaces=main.map((_,i)=>['daily','meet','daily','special','connect','project','rest','daily','meet','daily'][i%10])
-spaces[entry]='gate';spaces[exit]='exit'
-if(world)spaces[3]=world.tile
+import {job,art,city,world} from './worlds.js?v=49'
+const boards=[
+[[115,344],[175,362],[238,369],[300,363],[360,351],[420,345],[480,351],[541,364],[603,370],[665,364],[724,344],[769,313],[791,271],[781,229],[749,196],[697,179],[641,174],[586,179],[530,187],[474,193],[418,195],[362,192],[306,185],[250,176],[195,171],[140,175],[89,191],[53,221],[41,265],[63,310]],
+[[114,351],[172,375],[235,390],[300,398],[368,400],[437,399],[505,393],[572,383],[637,368],[699,349],[753,322],[788,287],[801,241],[790,197],[757,161],[707,136],[651,125],[594,124],[538,130],[482,140],[426,145],[370,138],[314,140],[258,146],[202,146],[146,151],[92,166],[49,197],[30,249],[57,308]]]
+const gates={5:[1,'#ad5b15'],18:[0,'#ad5b15'],15:[1,'#007971'],28:[0,'#007971'],25:[1,'#73468e'],8:[0,'#73468e']}
+
+const main=boards[+!!job].map(([x,y])=>[2*x,y*941/470])
+export const entry=4,exit=17,pos=i=>main[i]||main[0]
+export const spaces='start daily meet rest gate daily connect exit health project connect daily special rest gate daily meet exit health project rest daily meet rest gate daily special exit health project'.split(' ')
 const en=globalThis.document?.documentElement.lang.startsWith('en')??true
-const glyph={exit:'➜',daily:'◆',meet:'♟♟',connect:'♥',rest:'☕︎',project:'✎',special:'?',gate:'✉'}
-const ink={exit:'#285f96',daily:'#ffce57',meet:'#188f93',connect:'#d65952',rest:'#a96635',project:'#287457',special:'#8157aa',gate:'#c48717'}
+const glyph={start:'➜',health:'♥',exit:'➜',daily:'',meet:'♟♟',connect:'•••',rest:'☕︎',project:'★',special:'?',gate:'✉'}
+const ink={start:'#234838',health:'#c05249',exit:'#285f96',daily:'#91a36a',meet:'#188f93',connect:'#896785',rest:'#a96635',project:'#287457',special:'#8157aa',gate:'#c48717'}
 export function medal(id){
  return `<i class="medal" style="background:${ink[id]}">${glyph[id]}</i>`
 }
@@ -56,15 +56,18 @@ globalThis.document?.addEventListener('click',e=>{
  }
 })
 export function landscape(v,outer,inner,labels,rolling){
- const [x,y]=pos(v.pos),bg=base+(job?'job':'grad')+'-scene.png'
+ const [x,y]=pos(v.pos),bg=base+(job?'loop':'a')+'-49.jpg'
  const tiles=outer.map((id,i)=>{
  const [u,w]=main[i],gate=id==='gate'||id==='exit'
- return `<g role="button" tabindex="0" data-tile="${id}" aria-label="${labels[id]}" transform="translate(${u} ${w}) scale(${(.3+w*.00071)*(gate?1.18:1)})">
- <ellipse cy="5" rx="48" ry="32" fill="#864714"/>
- <ellipse rx="48" ry="32" fill="${ink[id]}" stroke="#ffe3a0" stroke-width="4"/>
- <ellipse rx="43" ry="28" fill="url(#shine)" stroke="#fff8e3" stroke-width="1.4"/>
- <text y="11" text-anchor="middle" font-size="${id==='meet'?25:39}" font-weight="bold" fill="${id==='daily'?'#a25413':'#fff'}">${glyph[id]}</text></g>`
- }).join('')
+
+ const g=gates[i+1],n=i+1,color=g?.[1]||ink[id],s=w<420?.76:w<600?.9:1
+ const icon=g?(g[0]?'↓':'↑'):glyph[id]
+ return `<g role="button" tabindex="0" aria-label="${n} ${labels[id]}" data-tile="${id}" data-number="${n}" transform="translate(${u} ${w}) scale(${2*s})" text-anchor="middle" font-family="Arial" font-weight="bold">
+<ellipse cy="2" rx="19" ry="12" fill="#784421"/>
+<ellipse rx="19" ry="12" fill="${color}" stroke="${g?'#ffcd65':'#fff4cf'}" stroke-width="2"/>
+<ellipse rx="16.5" ry="10" fill="none" stroke="#fff6d7" opacity=".5" stroke-width=".6"/>
+<text y="5" font-size="${id==="meet"?10:15}" fill="#fff9df">${icon}</text>
+${g||n===1?`<path d="M-18 -31Q-18 -35 -13 -35H13Q18 -35 18 -31V-21Q18 -17 13 -17H4L0 -12L-4 -17H-13Q-18 -17 -18 -21Z" fill="${color}" stroke="#ffdb8a" stroke-width="1.4"/><text y="-23" font-size="9" fill="white">${g?g[0]?(en?'IN':'入口'):(en?'OUT':'出口'):(en?'START':'起点')}</text>`:''}</g>`}).join('')
  queueMicrotask(()=>{
  clearTimeout(timer);observer?.disconnect()
  const b=document.querySelector('.board')

@@ -1,4 +1,4 @@
-import {studioTitle} from "./studio-record.js"
+import {studioTitle} from "./studio-record.js?v=49"
 const en=globalThis.document?.documentElement.lang.startsWith('en')??true
 const t=(a,b)=>en?a:b
 const safe=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
@@ -8,9 +8,11 @@ export function summarize(s,job){
  const done=[],paused=[],ended=[],events=[]
  const title=i=>studioTitle(s,job,i)
  const edition=s.edition||0
- for(let i=0;i<edition;i++)done.push(title(i))
+ if(s.studios)s.studios.forEach((p,i)=>(p.expired?ended:p.stage===5?done:paused).push(title(i)+(p.expired?t(" · Expired"," · 已过期"):p.stage===5?"":" · "+p.stage+"/5")))
+ else {for(let i=0;i<edition;i++)done.push(title(i))
  if(s.stage===5)done.push(title(edition))
  else if(s.stage||edition)paused.push(title(edition)+' · '+s.stage+'/5 · '+t('Next: ','下一步 · ')+stages[s.stage])
+ }
  for(const p of s.projects||[]){
   const list=p.status==='complete'?done:p.status==='ended'?ended:paused
   list.push(p.title)

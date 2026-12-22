@@ -1,3 +1,4 @@
+import {label} from './season.js'
 // A studio prototype is independently publishable, even when the client brief ends in a draft.
 const en=document.documentElement.lang.startsWith('en')
 const titles={
@@ -15,11 +16,12 @@ export function studioId(s,job){
  return (job?'job-':'grad-')+(legacy?(job?'sound':'waste'):s.main[0]?.id||'waste')
 }
 export function studioTitle(s,job,i=s.edition||0){
+ if(s.studios?.[i])return label(s.studios[i])
  return i?(en?'Studio collaboration ':'工作室合作 ')+i:titles[studioId(s,job)]?.[en?0:1]||(en?'Studio':'工作室')
 }
 export function records(s,job){
- const rows=Array.from({length:(s.edition||0)+1},(_,i)=>({
-  art:i===0&&Object.hasOwn(titles,studioId(s,job))?studioId(s,job):null,name:studioTitle(s,job,i),stage:i<(s.edition||0)?5:s.stage||0,steps:[],time:0,health:0,coins:0,rests:0,ill:0
+ const rows=Array.from({length:s.studios?.length??((s.edition||0)+1)},(_,i)=>({
+  days:s.studios?.[i]?.days,expired:s.studios?.[i]?.expired,art:!s.studios&&i===0&&Object.hasOwn(titles,studioId(s,job))?studioId(s,job):null,name:studioTitle(s,job,i),stage:s.studios?.[i]?.stage??(i<(s.edition||0)?5:s.stage||0),steps:[],time:0,health:0,coins:0,rests:0,ill:0
  }))
  let last
  for(const [i,l] of s.log.entries()){
@@ -35,4 +37,15 @@ export function records(s,job){
   }else if(last&&(l.recovered||/^(Rested and returned|完成休养)/.test(l.text)))last.rests++
  }
  return rows
+}
+
+// Keep pre-v49 projects and series numbers so saved coffee costs stay attached.
+export function upgradeStudios(s,job){
+ if(!s||s.studios||!s.studioVisited)return
+ const last=s.edition||0
+ const old=Array.from({length:last+1},(_,i)=>({
+  legacy:studioTitle(s,job,i),pool:job?3:0,pick:-1,
+  stage:i===last?s.stage||0:5,days:0,costs:[5,5,10,5,5]
+ }))
+ s.studios=old;s.edition=last
 }

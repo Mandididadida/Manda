@@ -1,5 +1,6 @@
-import {world,setting,personalize} from '../worlds.js?v=41';import {spaces,exit} from '../map.js?v=41';
-import {job,tasks} from '../paths.js?v=48';
+import {day,room,spend,offer,enter,details,t} from '../season.js'
+import {world,setting,personalize} from '../worlds.js?v=49';import {spaces,exit} from '../map.js?v=49';
+import {job,tasks} from '../paths.js?v=49';
 export const PEOPLE = [
  {id:'alex',name:'Alex',role:'Renewable energy coordinator',color:'#cf773e',mark:'A',bio:'He turns energy data into information residents can understand. Communication matters to him as much as technology.',invite:'Community energy guide',message:'Your guide got people to stop and ask questions. Thank you.'},
  {id:'noah',name:'Noah',role:'Community garden organizer',color:'#65824e',mark:'N',bio:'He runs a neighborhood garden and volunteer events, helping newcomers feel welcome.',invite:'Garden starter guide',message:'Three new volunteers joined this week and got started with your guide.'},
@@ -9,7 +10,7 @@ export const PEOPLE = [
 ];
 export const TILES=spaces;
 export const INNER=world?['deep','opportunity','special']:['opportunity','deep','special','opportunity'];
-export const TILE_LABEL={exit:'Studio exit',daily:'Coin',meet:'Meet',connect:'Connect',rest:'Rest',project:'Project',gate:'Studio',special:'Surprise',opportunity:'Opportunity',deep:'Connect further'};
+export const TILE_LABEL={health:t('Health','健康'),start:t('Start','起点'),exit:'Studio exit',daily:'Coin',meet:'Meet',connect:'Connect',rest:'Rest',project:'Project',gate:'Studio',special:'Surprise',opportunity:'Opportunity',deep:'Connect further'};
 export const TOPICS=job?Object.fromEntries(tasks.map(o=>[o.id,o.title])):{waste:'Circular campus',sound:'Campus in sound',welcome:'New here'};
 export const METHODS=job?Object.fromEntries(tasks.map(o=>[o.id,o.title])):{test:'Interviews and exploration',polish:'Visual inspiration',reduce:'One focused question'};
 export const FORMATS=job?Object.fromEntries(tasks.map(o=>[o.id,o.title])):{digital:'Digital moodboard',print:'Process display',small:'Early findings'};
@@ -44,7 +45,7 @@ export function options(s){
  if(type==='welcome'||type==='meet')return [{id:'keep',title:'Keep in touch',desc:'Add to contacts. All three hearts stay empty.',e:0,t:0,c:0},{id:'pass',title:'Say a friendly goodbye',desc:'Focus on your own plans for now.',e:0,t:0,c:0}];
  if(type==='connect'||type==='deep')return [...s.people.filter(p=>p.hearts<3&& (p.active||s.people.filter(x=>x.active).length<3)).map(p=>({id:p.id,title:`Contact ${PEOPLE.find(x=>x.id===p.id).name}`,desc:`${'♥'.repeat(p.hearts)}${'♡'.repeat(3-p.hearts)} · Light up the next heart`,e:1,t:1,c:0})),{id:'skip',title:'Sort out your thoughts',desc:'Restore 1 Energy without advancing a relationship.',e:0,t:0,c:0}];
  if(type==='rest')return [{id:'quiet',title:'Slow down on your own',desc:'Restore 2 Energy. Use 1 Time.',e:0,t:1,c:0},{id:'friends',title:'Relax with friends',desc:'Restore 1 Energy and hear an everyday update. Hearts do not increase automatically.',e:0,t:1,c:0},{id:'party',title:'Go to an open meetup',desc:'Use 1 Energy and 1 Time to meet someone from a random field.',e:1,t:1,c:0},{id:'skip',title:'Leave some room',desc:'Keep your resources and carry on with your plans.',e:0,t:0,c:0}];
- if(type==='gate')return [{id:'enter',title:'Enter studio',desc:'Leave through the blue exit anytime.',e:0,t:0,c:0},{id:'stay',title:'Stay outside',desc:'Keep following the main route.',e:0,t:0,c:0}];
+ if(type==='gate')return [...(s.pending.offer?[{id:'enter',title:details(s.pending.offer),desc:t('Enter · Save and leave via the matching OUT.','进入 · 可保存并从同色出口返回。'),e:0,t:0,c:0}]:[]),{id:'stay',title:'Stay outside',desc:'Keep following the main route.',e:0,t:0,c:0}];
  if(type==='project'||type==='opportunity')return [...s.people.filter(p=>p.hearts>=1&&!s.projects.some(x=>x.person===p.id)).map(p=>({id:p.id,title:PEOPLE.find(x=>x.id===p.id).invite,desc:'Accept now. A trial takes 1 Time and 2 Energy; completing it earns 2 coins.',e:0,t:0,c:0})),{id:'prepare',title:'Organize your exploration notes',desc:'Restore 1 Energy without taking on a new project.',e:0,t:0,c:0}];
  if(job&&type==='daily')return [{id:'task',title:'Review a teammate’s mockup',desc:'Earn 2 coins.',e:1,t:1,c:0},{id:'walk',title:'Walk after lunch',desc:'Recover 1 energy.',e:0,t:1,c:0},{id:'skip',title:'Keep the afternoon free',desc:'',e:0,t:0,c:0}];
  if(type==='special')return s.pending.variant===0?[{id:'save',title:'Save the surprise prize',desc:'Win a small event raffle prize: gain 2 coins.',e:0,t:0,c:0},{id:'treat',title:'Treat yourself with the prize',desc:'Restore 2 Energy instead of gaining coins.',e:0,t:0,c:0}]:[{id:'borrow',title:'Borrow studio equipment',desc:'Your equipment broke. Use 1 Time to find a solution.',e:0,t:1,c:0},{id:'repair',title:'Pay for a repair',desc:'Spend 1 coin and save your time.',e:0,t:0,c:1},{id:'adapt',title:'Try a tool-free approach',desc:'Use 1 Energy to adapt your plan.',e:1,t:0,c:0},{id:'defer',title:'Set it aside for now',desc:'Leave this for now. Your completed main task is unaffected.',e:0,t:0,c:0}];
@@ -75,7 +76,7 @@ export function act(input,action){const s=copy(input);const {type,id}=action;
      const c=person(s,id);c.active=true;c.hearts++;note(s,`Connected with ${PEOPLE.find(x=>x.id===id).name}. Your relationship now has ${c.hearts} hearts.`);
    }}
    if(p.type==='rest'){if(id==='quiet')gain(s,2);if(id==='friends'){gain(s,1);note(s,'Caught up with friends. It was fine to spend time without producing anything.');}if(id==='party')meet(s,newPerson(s,`party-${s.month}`));}
-   if(p.type==='gate'&&id==='enter'){s.studioOpen=true;s.studioVisited=true};
+   if(p.type==='gate'&&id==='enter'){enter(s,p.offer)};
    if(['project','opportunity'].includes(p.type)){if(id==='prepare')gain(s,1);else{s.projects.push({person:id,title:PEOPLE.find(x=>x.id===id).invite,status:'active'});note(s,`Accepted collaboration: ${PEOPLE.find(x=>x.id===id).invite}.`);}}
    if(p.type==='special'){if(p.variant===0){if(id==='save')gain(s,0,2);else gain(s,2);}note(s,`Special event: ${o.title}.`);}
    if(p.type==='daily'){if(id==='task')gain(s,0,2);if(id==='walk')gain(s,1);}
@@ -84,15 +85,16 @@ export function act(input,action){const s=copy(input);const {type,id}=action;
   }
  }
  else if(type==='roll'){
-  if(s.phase!=='explore'||s.moved)throw Error('You have already chosen this month’s main action.');
-  const die=random(s.seed,`dice-${s.month}`,6)+1;s.lastDie=die;s.moved=true;
+  if(!['explore','ready'].includes(s.phase)||room(s)<5||s.studioOpen)throw Error('You have already chosen this month’s main action.');
+  spend(s,5);const die=random(s.seed,`dice-${day(s)}`,6)+1;s.lastDie=die;s.moved=true;
   const steps=movementPath(s,die);const end=steps.at(-1);if(s.ring==='inner'&&end.ring==='outer'){meet(s,newPerson(s,`exit-${s.month}`));note(s,'Left Opportunity Path with a new contact.');}s.ring=end.ring;s.pos=end.pos;
   const tile=s.ring==='inner'?INNER[s.pos]:TILES[s.pos];
-  if(tile==='exit'){s.phase='ready';s.pending=null;return s}
+  if(tile==='health'){gain(s,1,0,1);note(s,t('A quiet day · Energy and health restored','放松一天，恢复精力与健康'))} if(['start','exit','health'].includes(tile)){s.phase='ready';s.pending=null;return s}
   if(tile==='daily'){gain(s,0,1);s.phase='ready';s.pending=null;note(s,'Coin collected · +1');return s}
-  s.pending={type:tile,person:tile==='meet'?newPerson(s,`meet-${s.month}`):null,variant:random(s.seed,`event-${s.month}`,2)};s.phase='event';note(s,`Rolled ${die} and landed on ${TILE_LABEL[tile]}.`);
+  s.pending={type:tile,offer:tile==='gate'?offer(s,job,random(s.seed,'studio-'+day(s),600)):null,person:tile==='meet'?newPerson(s,`meet-${s.month}`):null,variant:random(s.seed,`event-${s.month}`,2)};s.phase='event';note(s,`Rolled ${die} and landed on ${TILE_LABEL[tile]}.`);
  }
- else if(type==='restMonth'){if(s.phase!=='explore')throw Error('This month’s main action is already set.');gain(s,2,0,1);s.time=0;s.moved=true;s.phase='ready';note(s,'After the main task, spent the rest of the month recovering. No roll or extra collaborations.');}
+ else if(type==='recoverDay'&&['ready','explore'].includes(s.phase)&&room(s)>=5&&!s.studioOpen){spend(s,5);gain(s,2,0,1);s.phase='ready';note(s,t('Rested for five days','休息五天'))}
+ else if(type==='restMonth'){spend(s,room(s));if(s.phase!=='explore')throw Error('This month’s main action is already set.');gain(s,2,0,1);s.time=0;s.moved=true;s.phase='ready';note(s,'After the main task, spent the rest of the month recovering. No roll or extra collaborations.');}
  else if(type==='contact'){
   if(!['explore','ready'].includes(s.phase)||!s.appointment)throw Error('Your seasonal appointment is used, or a current event needs your attention first.');connect(s,id);s.appointment=false;note(s,'Used this season’s one appointment without using the dice roll.');
  }
@@ -105,7 +107,7 @@ export function act(input,action){const s=copy(input);const {type,id}=action;
  else if(type==='endProject'){
   if(!['explore','ready'].includes(s.phase))throw Error('Resolve the current event first.');const p=s.projects.find(x=>x.person===id&&x.status==='active');if(!p)throw Error('There is no active collaboration.');p.status='ended';note(s,'Ended collaboration: '+p.title+'. Kept the contact without losing hearts.');
  }
- else if(type==='next'){s.freeLeft??={};s.freeLeft[s.month]=s.time;if(s.phase!=='ready')throw Error('Finish this month’s event first.');if(s.month===3){s.phase='report';note(s,'The three-month demo is complete. Life beyond it remains open.');}else beginMonth(s);}
+ else if(type==='next'){spend(s,room(s));s.freeLeft??={};s.freeLeft[s.month]=s.time;if(s.phase!=='ready')throw Error('Finish this month’s event first.');if(s.month===3){s.phase='report';note(s,'The three-month demo is complete. Life beyond it remains open.');}else beginMonth(s);}
  else throw Error('Unknown action.');
  if(s.energy<0||s.energy>8||s.time<0||s.time>2||s.coins<0||s.health<0||s.health>10)throw Error('Resource validation failed.');
  return s;

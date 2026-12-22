@@ -1,5 +1,6 @@
-import {world,setting,personalize} from './worlds.js?v=41';import {spaces,exit} from './map.js?v=41';
-import {job,tasks} from './paths.js?v=48';
+import {day,room,spend,offer,enter,details,t} from './season.js'
+import {world,setting,personalize} from './worlds.js?v=49';import {spaces,exit} from './map.js?v=49';
+import {job,tasks} from './paths.js?v=49';
 export const PEOPLE = [
  {id:'alex',name:'Alex',role:'新能源项目协调者',color:'#cf773e',mark:'A',bio:'正在把能源数据变成社区居民能看懂的信息。技术不是他唯一关心的事，沟通同样重要。',invite:'社区能源说明图',message:'那张图终于让大家愿意停下来问问题了。谢谢你。'},
  {id:'noah',name:'Noah',role:'社区花园组织者',color:'#65824e',mark:'N',bio:'负责街区花园与志愿者活动，希望第一次来的人也能自在参与。',invite:'花园新手指引',message:'这周来了三位新志愿者，大家直接拿着你的指引开始了。'},
@@ -9,7 +10,7 @@ export const PEOPLE = [
 ];
 export const TILES=spaces;
 export const INNER=world?['deep','opportunity','special']:['opportunity','deep','special','opportunity'];
-export const TILE_LABEL={exit:'工作室出口',daily:'金币',meet:'偶遇',connect:'联络',rest:'休息',project:'项目',gate:'工作室',special:'奇遇',opportunity:'新机会',deep:'深入联络'};
+export const TILE_LABEL={health:t('Health','健康'),start:t('Start','起点'),exit:'工作室出口',daily:'金币',meet:'偶遇',connect:'联络',rest:'休息',project:'项目',gate:'工作室',special:'奇遇',opportunity:'新机会',deep:'深入联络'};
 export const TOPICS=job?Object.fromEntries(tasks.map(o=>[o.id,o.title])):{waste:'循环校园',sound:'听见校园',welcome:'初来这里'};
 export const METHODS=job?Object.fromEntries(tasks.map(o=>[o.id,o.title])):{test:'访谈与方向探索',polish:'收集视觉灵感',reduce:'聚焦一个问题'};
 export const FORMATS=job?Object.fromEntries(tasks.map(o=>[o.id,o.title])):{digital:'数字灵感集',print:'探索过程展板',small:'初步发现分享'};
@@ -44,7 +45,7 @@ export function options(s){
  if(type==='welcome'||type==='meet')return [{id:'keep',title:'保留联系',desc:'加入通讯录，三颗心仍为空。',e:0,t:0,c:0},{id:'pass',title:'友好道别',desc:'这次先专注自己的事情。',e:0,t:0,c:0}];
  if(type==='connect'||type==='deep')return [...s.people.filter(p=>p.hearts<3&& (p.active||s.people.filter(x=>x.active).length<3)).map(p=>({id:p.id,title:`联系 ${PEOPLE.find(x=>x.id===p.id).name}`,desc:`${'♥'.repeat(p.hearts)}${'♡'.repeat(3-p.hearts)} · 本次点亮下一颗心`,e:1,t:1,c:0})),{id:'skip',title:'先整理自己的想法',desc:'不推进关系，恢复 1 Energy。',e:0,t:0,c:0}];
  if(type==='rest')return [{id:'quiet',title:'独处，慢下来',desc:'恢复 2 Energy，花 1 个时间。',e:0,t:1,c:0},{id:'friends',title:'和熟人轻松小聚',desc:'恢复 1 Energy，收到一段日常消息，不自动增加爱心。',e:0,t:1,c:0},{id:'party',title:'去一场开放活动',desc:'花 1 Energy、1 时间，随机认识一位跨行业人物。',e:1,t:1,c:0},{id:'skip',title:'留一点空白',desc:'不花资源，继续自己的安排。',e:0,t:0,c:0}];
- if(type==='gate')return [{id:'enter',title:'进入工作室',desc:'随时保存并从蓝色出口返回。',e:0,t:0,c:0},{id:'stay',title:'留在室外',desc:'继续走主路。',e:0,t:0,c:0}];
+ if(type==='gate')return [...(s.pending.offer?[{id:'enter',title:details(s.pending.offer),desc:t('Enter · Save and leave via the matching OUT.','进入 · 可保存并从同色出口返回。'),e:0,t:0,c:0}]:[]),{id:'stay',title:'留在室外',desc:'继续走主路。',e:0,t:0,c:0}];
  if(type==='project'||type==='opportunity')return [...s.people.filter(p=>p.hearts>=1&&!s.projects.some(x=>x.person===p.id)).map(p=>({id:p.id,title:PEOPLE.find(x=>x.id===p.id).invite,desc:'先保留合作。需要 1 时间、2 Energy 完成一次试做，完成获得 2 金币。',e:0,t:0,c:0})),{id:'prepare',title:'整理灵感与探索笔记',desc:'暂不接新项目，恢复 1 Energy。',e:0,t:0,c:0}];
  if(job&&type==='daily')return [{id:'task',title:'帮同事评审样稿',desc:'获得 2 金币。',e:1,t:1,c:0},{id:'walk',title:'午饭后散步',desc:'恢复 1 精力。',e:0,t:1,c:0},{id:'skip',title:'留出下午',desc:'',e:0,t:0,c:0}];
  if(type==='special')return s.pending.variant===0?[{id:'save',title:'把意外的小奖金存下来',desc:'活动抽奖中了，获得 2 金币。',e:0,t:0,c:0},{id:'treat',title:'用奖金和自己好好过一晚',desc:'不增加金币，恢复 2 Energy。',e:0,t:0,c:0}]:[{id:'borrow',title:'借用工作室的设备',desc:'自己的工具临时坏了，花 1 时间解决。',e:0,t:1,c:0},{id:'repair',title:'花钱修好',desc:'支付 1 金币，保留时间。',e:0,t:0,c:1},{id:'adapt',title:'换一种不需要工具的做法',desc:'花 1 Energy，调整原本的计划。',e:1,t:0,c:0},{id:'defer',title:'先暂停这件小事',desc:'本月不处理，不影响已完成的主线。',e:0,t:0,c:0}];
@@ -75,7 +76,7 @@ export function act(input,action){const s=copy(input);const {type,id}=action;
      const c=person(s,id);c.active=true;c.hearts++;note(s,`与 ${PEOPLE.find(x=>x.id===id).name} 联络，关系变为 ${c.hearts} 颗心。`);
    }}
    if(p.type==='rest'){if(id==='quiet')gain(s,2);if(id==='friends'){gain(s,1);note(s,'和熟人聊了聊最近的生活，不需要产出也很好。');}if(id==='party')meet(s,newPerson(s,`party-${s.month}`));}
-   if(p.type==='gate'&&id==='enter'){s.studioOpen=true;s.studioVisited=true};
+   if(p.type==='gate'&&id==='enter'){enter(s,p.offer)};
    if(['project','opportunity'].includes(p.type)){if(id==='prepare')gain(s,1);else{s.projects.push({person:id,title:PEOPLE.find(x=>x.id===id).invite,status:'active'});note(s,`保留合作：${PEOPLE.find(x=>x.id===id).invite}。`);}}
    if(p.type==='special'){if(p.variant===0){if(id==='save')gain(s,0,2);else gain(s,2);}note(s,`奇遇：${o.title}。`);}
    if(p.type==='daily'){if(id==='task')gain(s,0,2);if(id==='walk')gain(s,1);}
@@ -84,15 +85,16 @@ export function act(input,action){const s=copy(input);const {type,id}=action;
   }
  }
  else if(type==='roll'){
-  if(s.phase!=='explore'||s.moved)throw Error('本月已经选择主要行动。');
-  const die=random(s.seed,`dice-${s.month}`,6)+1;s.lastDie=die;s.moved=true;
+  if(!['explore','ready'].includes(s.phase)||room(s)<5||s.studioOpen)throw Error('本月已经选择主要行动。');
+  spend(s,5);const die=random(s.seed,`dice-${day(s)}`,6)+1;s.lastDie=die;s.moved=true;
   const steps=movementPath(s,die);const end=steps.at(-1);if(s.ring==='inner'&&end.ring==='outer'){meet(s,newPerson(s,`exit-${s.month}`));note(s,'走出机会小径，保留一位新联系。');}s.ring=end.ring;s.pos=end.pos;
   const tile=s.ring==='inner'?INNER[s.pos]:TILES[s.pos];
-  if(tile==='exit'){s.phase='ready';s.pending=null;return s}
+  if(tile==='health'){gain(s,1,0,1);note(s,t('A quiet day · Energy and health restored','放松一天，恢复精力与健康'))} if(['start','exit','health'].includes(tile)){s.phase='ready';s.pending=null;return s}
   if(tile==='daily'){gain(s,0,1);s.phase='ready';s.pending=null;note(s,'拾取金币 · +1');return s}
-  s.pending={type:tile,person:tile==='meet'?newPerson(s,`meet-${s.month}`):null,variant:random(s.seed,`event-${s.month}`,2)};s.phase='event';note(s,`投出 ${die}，落到${TILE_LABEL[tile]}格。`);
+  s.pending={type:tile,offer:tile==='gate'?offer(s,job,random(s.seed,'studio-'+day(s),600)):null,person:tile==='meet'?newPerson(s,`meet-${s.month}`):null,variant:random(s.seed,`event-${s.month}`,2)};s.phase='event';note(s,`投出 ${die}，落到${TILE_LABEL[tile]}格。`);
  }
- else if(type==='restMonth'){if(s.phase!=='explore')throw Error('本月主要行动已安排。');gain(s,2,0,1);s.time=0;s.moved=true;s.phase='ready';note(s,'完成主线后，余下月份留给恢复；不投骰，也不再安排额外合作。');}
+ else if(type==='recoverDay'&&['ready','explore'].includes(s.phase)&&room(s)>=5&&!s.studioOpen){spend(s,5);gain(s,2,0,1);s.phase='ready';note(s,t('Rested for five days','休息五天'))}
+ else if(type==='restMonth'){spend(s,room(s));if(s.phase!=='explore')throw Error('本月主要行动已安排。');gain(s,2,0,1);s.time=0;s.moved=true;s.phase='ready';note(s,'完成主线后，余下月份留给恢复；不投骰，也不再安排额外合作。');}
  else if(type==='contact'){
   if(!['explore','ready'].includes(s.phase)||!s.appointment)throw Error('本季预约已使用，或请先处理当前事件。');connect(s,id);s.appointment=false;note(s,'使用本季唯一一次预约，不占投骰机会。');
  }
@@ -105,7 +107,7 @@ export function act(input,action){const s=copy(input);const {type,id}=action;
  else if(type==='endProject'){
   if(!['explore','ready'].includes(s.phase))throw Error('请先处理当前事件。');const p=s.projects.find(x=>x.person===id&&x.status==='active');if(!p)throw Error('没有进行中的合作。');p.status='ended';note(s,'结束合作：'+p.title+'。保留联系，不扣爱心。');
  }
- else if(type==='next'){s.freeLeft??={};s.freeLeft[s.month]=s.time;if(s.phase!=='ready')throw Error('先完成本月事件。');if(s.month===3){s.phase='report';note(s,'前三个月试玩结束，后续生活仍然开放。');}else beginMonth(s);}
+ else if(type==='next'){spend(s,room(s));s.freeLeft??={};s.freeLeft[s.month]=s.time;if(s.phase!=='ready')throw Error('先完成本月事件。');if(s.month===3){s.phase='report';note(s,'前三个月试玩结束，后续生活仍然开放。');}else beginMonth(s);}
  else throw Error('未知操作。');
  if(s.energy<0||s.energy>8||s.time<0||s.time>2||s.coins<0||s.health<0||s.health>10)throw Error('资源校验失败。');
  return s;

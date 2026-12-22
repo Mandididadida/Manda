@@ -41,3 +41,12 @@ body:has(.game-shell,.workroom) #app{height:100dvh;display:block;overflow:hidden
 #paths .entry .example{color:#89938d;font-weight:400}
 #paths .entry input{color:#101b16}
 #paths .entry input:not(:placeholder-shown)+.example{display:none}
+.savedStudios{display:grid;gap:6px;margin:8px 0}.savedStudios button{white-space:normal;height:auto;text-align:left;padding:9px}
+.worktitle{max-width:92%;line-height:1.35}
+.mode1 svg polyline{stroke:#92fff1}.mode2 svg polyline{stroke:#dfb9ff}
+.mode1 .worktitle{border-color:#007971}.mode2 .worktitle{border-color:#73468e}
+@media(prefers-reduced-motion:no-preference){.worktitle{animation:days .46s ease-out}.workroom svg>image:last-child{animation:days .35s ease-out}@keyframes days{from{opacity:.45;translate:0 -6px}to{opacity:1;translate:0 0}}}
+#app .game-shell .board-actions{flex-wrap:wrap;justify-content:end;max-width:96%}
+@media(max-width:700px){#app .game-shell .board-actions button{padding:8px 12px;font-size:16px}}
+.dayFlip{position:fixed;top:23%;left:50%;translate:-50% 0;z-index:15;pointer-events:none;background:#fff1d5;color:#254435;padding:.4em 1em;border:2px solid #cf994b;border-radius:30px;font:bold 24px Georgia;animation:drift .95s ease-out both}
+@keyframes drift{0%{opacity:0;transform:translateY(14px)}30%,75%{opacity:1}100%{opacity:0;transform:translateY(-28px)}}
