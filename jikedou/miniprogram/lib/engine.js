@@ -201,9 +201,29 @@ function estimate(total,colors,experience){
  const fmt=m=>m<60?m+' 分钟':(m/60).toFixed(1).replace('.0','')+' 小时';
  return {low,high,text:fmt(low)+' – '+fmt(high)};
 }
+function pegGrid(ctx,W,H,x,y,s,d=1){
+ if(s<=0)return;
+ ctx.save();
+ ctx.fillStyle='#f2f4ef';ctx.fillRect(0,0,W,H);
+ const stride=s<3*d?Math.ceil(3*d/s):1;
+ ctx.lineWidth=.75*d;ctx.strokeStyle='#ccd6ce';ctx.beginPath();
+ for(let a=x+Math.ceil(-x/(s*stride))*s*stride;a<W;a+=s*stride){ctx.moveTo(a,0);ctx.lineTo(a,H)}
+ for(let b=y+Math.ceil(-y/(s*stride))*s*stride;b<H;b+=s*stride){ctx.moveTo(0,b);ctx.lineTo(W,b)}
+ ctx.stroke();
+ if(s>=7*d){
+  ctx.fillStyle='#b9c7bc';ctx.beginPath();
+  const r=Math.min(s*.14,3*d);
+  for(let a=x+Math.floor(-x/s)*s+s/2;a<W;a+=s)for(let b=y+Math.floor(-y/s)*s+s/2;b<H;b+=s){
+   ctx.moveTo(a+r,b);ctx.arc(a,b,r,0,Math.PI*2);
+  }
+  ctx.fill();
+ }
+ ctx.restore();
+}
 function draw(ctx,p,width,height,options){
  const o=options||{},base=Math.min((width-36)/p.width,(height-36)/p.height),z=o.zoom||1,s=base*z,ox=(width-p.width*base)/2*z+(o.panX||0),oy=(height-p.height*base)/2*z+(o.panY||0);
  ctx.clearRect(0,0,width,height);ctx.fillStyle='#fcfbf7';ctx.fillRect(0,0,width,height);
+ if(o.adaptive)pegGrid(ctx,width,height,ox,oy,s,o.adaptive/14);
  for(let i=0;i<p.cells.length;i++){
   const index=p.cells[i],x=ox+(i%p.width)*s,y=oy+Math.floor(i/p.width)*s;
   if(index<0||x+s<0||y+s<0||x>width||y>height)continue;const c=p.colors[index],muted=o.selected&&c.code!==o.selected;
@@ -236,5 +256,5 @@ function plans(levels,current){
      amount:Math.min(100,amountForTotal(levels,level.total)+1e-7),active:level.total===current};
  }).filter((item,i,all)=>!i||item.total!==all[i-1].total);
 }
-const api={levelAt,cartoon,plans,tone,LIMIT,prepare,sample,outline,levels,autoColors,amountForTotal,generate,estimate,draw,drawExport,lab};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.BeadEngine=api;
+const api={pegGrid,levelAt,cartoon,plans,tone,LIMIT,prepare,sample,outline,levels,autoColors,amountForTotal,generate,estimate,draw,drawExport,lab};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.BeadEngine=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

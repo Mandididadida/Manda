@@ -6,12 +6,45 @@ function workSheet(title,t){
  d.onclose=()=>d.remove();d.showModal();
  return d;
 }
+// Discard only tiny detached remnants far from the main cutout.
+function cleanCutout(canvas,clean){
+ const w=canvas.width,h=canvas.height,ctx=canvas.getContext('2d'),image=ctx.getImageData(0,0,w,h);
+ const data=image.data,N=w*h,labels=new Int32Array(N),queue=new Int32Array(N);
+ let largest=0;
+ if(clean){
+  for(let i=0;i<N;i++){
+   if(labels[i]||data[i*4+3]<128)continue;
+   let end=1;queue[0]=i;labels[i]=-1;
+   for(let k=0;k<end;k++){
+    const j=queue[k],x=j%w;
+    for(let dy=-w;dy<=w;dy+=w)for(let dx=x? -1:0;dx<=(x<w-1?1:0);dx++){
+     const n=j+dy+dx;
+     if(n>=0&&n<N&&!labels[n]&&data[n*4+3]>=128){labels[n]=-1;queue[end++]=n}
+    }
+   }
+   largest=Math.max(largest,end);
+   for(let k=0;k<end;k++)labels[queue[k]]=end;
+  }
+ }
+ let l=w,r=-1,t=h,b=-1;
+ for(let i=0;i<N;i++){
+  if(data[4*i+3]<128||labels[i]<largest*.005)continue;
+  const x=i%w,y=Math.floor(i/w);
+  l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y);
+ }
+ if(r<0)return null;
+ const pad=clean?Math.ceil(Math.max(r-l,b-t)*.08):0;
+ l=Math.max(0,l-pad);t=Math.max(0,t-pad);
+ const out=document.createElement('canvas');
+ out.width=Math.min(w,r+1+pad)-l;out.height=Math.min(h,b+1+pad)-t;
+ out.getContext('2d').putImageData(image,-l,-t);return out;
+}
 function localCutout(img,t,accept){
  const d=workSheet(t('本机抠图','Local cutout'),t),q=s=>d.querySelector(s);
  q('section').innerHTML=`
  <div class="mask-frame"><canvas class="ghost" aria-hidden="true"></canvas><canvas id="mask"></canvas></div><small role="status"></small>
  <div class="line"><button id="keep" aria-pressed="false">${t('＋ 恢复','Restore')}</button><button id="erase" aria-pressed="true">${t('－ 擦除','Erase')}</button><button id="undo">${t('撤销','Undo')}</button><button id="resetMask">${t('重置','Reset')}</button></div>
- <div class="line"><label>${t('笔刷','Brush')} <input type="range" min="1" max="22" value="6"></label><button id="applyMask" class="go">${t('使用主体','Use cutout')}</button></div>`;
+ <div class="line"><label>${t('笔刷','Brush')} <input type="range" min="1" max="22" value="6"></label><button id="applyMask" class="go">${t('使用主体','Use cutout')}</button></div><label><input type="checkbox" id="cleanSpecks" checked> ${t("忽略远离主体的微小杂点","Ignore tiny stray specks")}</label>`;
  const canvas=q('#mask'),ctx=canvas.getContext('2d'),w=canvas.width=img.width,h=canvas.height=img.height;
  // The grey reference is outside the canvas so exported pixels stay transparent.
  const frame=q('.mask-frame');
@@ -77,7 +110,7 @@ function localCutout(img,t,accept){
  canvas.onpointermove=move;canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{
   if(stroke?.id===e.pointerId)stroke=null;
  };
- apply.onclick=()=>{apply.disabled=true;canvas.toBlob(async blob=>{
+ apply.onclick=()=>{const output=cleanCutout(canvas,q('#cleanSpecks').checked);if(!output){label.textContent=t('请保留一部分主体。','Keep part of the subject.');return}apply.disabled=true;output.toBlob(async blob=>{
   if(!d.open)return;
   try{await accept(blob);d.close()}catch{label.textContent=t('请保留一部分主体。','Keep part of the subject.');apply.disabled=false}
  })};
@@ -142,6 +175,7 @@ function showMaker(p){
    cell=Math.min(38,cell);
    const W=Math.max(1,w*cell),H=Math.max(1,h*cell),scale=Math.min(2,4000/Math.max(W,H));
    canvas.width=Math.round(W*scale);canvas.height=Math.round(H*scale);canvas.style.width=W+'px';canvas.style.height=H+'px';canvas.style.maxWidth='none';ctx.scale(scale,scale);
+   E.pegGrid(ctx,W,H,0,0,cell);
    for(const i of ids){
     const x=(i%p.width-ox)*cell,y=(Math.floor(i/p.width)-oy)*cell,c=p.colors[p.cells[i]],active=p.cells[i]===chosen;
     ctx.globalAlpha=active?1:.23;ctx.fillStyle=c.hex;ctx.fillRect(x,y,cell,cell);ctx.globalAlpha=1;
