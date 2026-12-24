@@ -9,10 +9,14 @@ function workSheet(title,t){
 function localCutout(img,t,accept){
  const d=workSheet(t('本机抠图','Local cutout'),t),q=s=>d.querySelector(s);
  q('section').innerHTML=`
- <canvas id="mask"></canvas><small role="status"></small>
- <div class="line"><button id="keep" aria-pressed="false">${t('＋ 保留','Restore')}</button><button id="erase" aria-pressed="true">${t('－ 排除','Erase')}</button><button id="undo">${t('撤销','Undo')}</button><button id="resetMask">${t('重置','Reset')}</button></div>
+ <div class="mask-frame"><canvas class="ghost" aria-hidden="true"></canvas><canvas id="mask"></canvas></div><small role="status"></small>
+ <div class="line"><button id="keep" aria-pressed="false">${t('＋ 恢复','Restore')}</button><button id="erase" aria-pressed="true">${t('－ 擦除','Erase')}</button><button id="undo">${t('撤销','Undo')}</button><button id="resetMask">${t('重置','Reset')}</button></div>
  <div class="line"><label>${t('笔刷','Brush')} <input type="range" min="1" max="22" value="6"></label><button id="applyMask" class="go">${t('使用主体','Use cutout')}</button></div>`;
  const canvas=q('#mask'),ctx=canvas.getContext('2d'),w=canvas.width=img.width,h=canvas.height=img.height;
+ // The grey reference is outside the canvas so exported pixels stay transparent.
+ const frame=q('.mask-frame');
+ frame.style.width='min(100%, '+w+'px, '+(42*w/h)+'dvh)';
+ const ghost=frame.querySelector(".ghost");ghost.width=w;ghost.height=h;ghost.getContext("2d").drawImage(img,0,0,w,h);
  const label=q('small'),apply=q('#applyMask');
  let worker,keep=false,base,automatic,stroke,paths=[],busy=false;
  function draw(){
@@ -37,7 +41,7 @@ function localCutout(img,t,accept){
    ok=count>10&&count<mask.length-10;
    if(ok){mini.putImageData(a,0,0);automatic=base=small}
   }
-  label.textContent=ok?t('绿色恢复原图，红色擦除背景。照片留在设备上。','Restore in green or erase in red. Your photo stays here.'):t('未能自动分离，可用红笔手动擦除背景。','Automatic cutout unavailable. Erase manually.');
+  label.textContent=(ok?'':t('请手动擦除背景。','Erase the background manually. '))+t('浅灰部分不会出现在图纸中。选择「恢复」后涂抹，可找回细节。','Gray areas are excluded from the pattern. Brush over them with Restore to bring back details.');
   busy=false;apply.disabled=false;draw();
  }
  const small=document.createElement('canvas');small.width=small.height=320;
