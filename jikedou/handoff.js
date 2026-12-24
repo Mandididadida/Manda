@@ -181,6 +181,7 @@ const PhotoChoice=(()=>{
    frame=requestAnimationFrame(()=>{
     const c=q('canvas'),colors=E.autoColors(source,level.total,221);
     const chart=E.generate(source,level,settings.mode,colors,settings.palette);
+    sizeGuide.show(amount.nextElementSibling,chart);
     E.draw(c.getContext('2d'),chart,c.width,c.height,{});
    });
   }

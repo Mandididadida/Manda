@@ -69,10 +69,10 @@ function renderList(){
 window.studioSaved=id=>{
  const p=state.pattern,c=document.createElement('canvas');c.width=c.height=240;
  E.draw(c.getContext('2d'),p,240,240,{labels:false,zoom:1,panX:0,panY:0});
- const row={id,planning:planner.snapshot(),name:rows.find(r=>r.id===id)?.name||'',done:rows.find(r=>r.id===id)?.done||false,date:Date.now(),preview:c.toDataURL(),size:p.width+' × '+p.height,total:p.total,photo:state.image.src,source:$('thumb').src,amount:$('amount').value,colors:$('colors').value,brand:$('brand').value,manualBrand:!$('brand').hidden};
+ const row={id,corrections:correct.history(),planning:planner.snapshot(),name:rows.find(r=>r.id===id)?.name||'',done:rows.find(r=>r.id===id)?.done||false,date:Date.now(),preview:c.toDataURL(),size:p.width+' × '+p.height,total:p.total,photo:state.image.src,source:$('thumb').src,amount:$('amount').value,colors:$('colors').value,brand:$('brand').value,manualBrand:!$('brand').hidden};
  for(const k of ['tone','mode','experience','expanded','autoColor'])row[k]=state[k];
  const first=!document.body.classList.contains('editing');
- document.body.classList.add('editing');requestAnimationFrame(()=>{draw();if(first&&!tab&&innerWidth<900)$('planner').scrollIntoView({block:'center'})});
+ document.body.classList.add('editing');requestAnimationFrame(()=>{draw();if(first&&!tab&&innerWidth<900)$('planner').scrollIntoView({block:'start'})});
  storeRows([row],rows.filter(r=>r.id!==id).slice(11).map(r=>r.id)).catch(failure);
 };
 async function restore(row){
@@ -81,7 +81,7 @@ async function restore(row){
  await Promise.all([image.decode(),source.decode()]);
  const c=document.createElement('canvas');c.width=source.width;c.height=source.height;
  const ctx=c.getContext('2d');ctx.drawImage(source,0,0);state.raw=ctx.getImageData(0,0,c.width,c.height);
- creditJob=row.id;state.image=image;
+ correct.load(row.corrections);creditJob=row.id;state.image=image;
  for(const k of ['tone','mode','experience','expanded','autoColor'])state[k]=row[k];
  planner.restore(row.planning);for(const k of ['amount','colors'])$(k).value=row[k];
  setBrand(row.brand,row.manualBrand);

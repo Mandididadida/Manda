@@ -39,7 +39,7 @@ async function build(rebuild){
   const planData=planner.choose(access),{level,levels}=planData;state.allowed=levels;const min=levels[0].total,max=levels.at(-1).total;
   if(state.autoColor){$('colors').value=E.autoColors(state.source,level.total,access.colors);$('colorValue').textContent=$('colors').value}
   $('autoColors').textContent=state.autoColor?'自动配色 · 已开启':'恢复自动配色';$('autoColors').setAttribute('aria-pressed',String(state.autoColor));
-  const generated=E.generate(state.source,level,state.mode,+$('colors').value,planData.pal);planData.report(generated);
+  const generated=E.generate(state.source,level,state.mode,+$('colors').value,planData.pal);correct.bind(generated,planData);planData.report(generated);sizeGuide.show(document.querySelector('.range-labels'),generated);
 
   state.pattern=generated;state.selected=null;$('clearColor').hidden=true;$('colorFocus').hidden=true;
   $('amount').disabled=false;$('empty').hidden=true;$('pattern').hidden=false;
@@ -98,7 +98,7 @@ async function loadImage(url,name,withAI=false){
    const data=ctx.getImageData(0,0,c.width,c.height);data.data.set(E.cartoon(data.data,c.width,c.height));ctx.putImageData(data,0,0);
    accepted=new Image();accepted.src=c.toDataURL();await accepted.decode();
   }
-  creditJob='chart-'+Date.now()+'-'+Math.random().toString(36).slice(2);creditPending=false;
+  correct.load();creditJob='chart-'+Date.now()+'-'+Math.random().toString(36).slice(2);creditPending=false;
   c.width=accepted.width;c.height=accepted.height;const ctx=c.getContext('2d');ctx.drawImage(accepted,0,0);state.raw=ctx.getImageData(0,0,c.width,c.height);state.image=styled;
   $('uploadTitle').textContent='已选择 · 点击更换';$('thumb').src=accepted.src;$('thumb').hidden=false;$('thumb').alt=name;$('amount').max=100;$('amount').value=choice.amount??16;state.autoColor=true;setView('chart');await build(true);
  }catch(e){if(token===imageTask)fileNotice(e.message||'图片读取失败，请重试。')}finally{if(url.startsWith('blob:'))URL.revokeObjectURL(url)}};
