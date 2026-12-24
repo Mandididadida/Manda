@@ -14,7 +14,7 @@ function localCutout(img,t,accept){
  <div class="line"><label>${t('笔刷','Brush')} <input type="range" min="1" max="22" value="6"></label><button id="applyMask" class="go">${t('使用主体','Use cutout')}</button></div>`;
  const canvas=q('#mask'),ctx=canvas.getContext('2d'),w=canvas.width=img.width,h=canvas.height=img.height;
  const label=q('small'),apply=q('#applyMask');
- let worker,keep=false,base,stroke,paths=[],busy=false;
+ let worker,keep=false,base,automatic,stroke,paths=[],busy=false;
  function draw(){
   ctx.globalCompositeOperation='source-over';ctx.clearRect(0,0,w,h);ctx.drawImage(img,0,0);
   if(base){ctx.globalCompositeOperation='destination-in';ctx.drawImage(base,0,0,w,h)}
@@ -24,7 +24,8 @@ function localCutout(img,t,accept){
    ctx.clip();ctx.clearRect(0,0,w,h);
    ctx.globalCompositeOperation='source-over';if(line.keep)ctx.drawImage(img,0,0);ctx.restore();
   }
-  q('#undo').disabled=!paths.length;
+  q('#undo').disabled=!paths.length&&!base;
+  q('#undo').textContent=paths.length?(paths.at(-1).keep?t('撤销恢复','Undo restore'):t('撤销擦除','Undo erase')):base?t('撤销自动抠图','Undo cutout'):t('撤销','Undo');
  }
  function ready(mask){
   if(!d.open)return;
@@ -34,7 +35,7 @@ function localCutout(img,t,accept){
    const a=mini.createImageData(320,320);let count=0;
    mask.forEach((v,i)=>{a.data[4*i+3]=(v-.35)*850;if(v>=.5)count++});
    ok=count>10&&count<mask.length-10;
-   if(ok){mini.putImageData(a,0,0);base=small}
+   if(ok){mini.putImageData(a,0,0);automatic=base=small}
   }
   label.textContent=ok?t('绿色恢复原图，红色擦除背景。照片留在设备上。','Restore in green or erase in red. Your photo stays here.'):t('未能自动分离，可用红笔手动擦除背景。','Automatic cutout unavailable. Erase manually.');
   busy=false;apply.disabled=false;draw();
@@ -50,7 +51,17 @@ function localCutout(img,t,accept){
   worker.postMessage(mini.getImageData(0,0,320,320).data);
  }catch{ready(null)}
  for(const id of ['keep','erase'])q('#'+id).onclick=()=>{keep=id==='keep';q('#keep').setAttribute('aria-pressed',keep);q('#erase').setAttribute('aria-pressed',!keep)};
- q('#undo').onclick=()=>{paths.pop();draw()};q('#resetMask').onclick=()=>{paths=[];draw()};
+ function undo(){
+  if(busy||(!paths.length&&!base))return;
+  stroke=null;
+  if(paths.length)paths.pop();else base=null;
+  draw();
+ }
+ q('#undo').onclick=undo;
+ q('#resetMask').onclick=()=>{stroke=null;paths=[];base=automatic;draw()};
+ d.addEventListener('keydown',e=>{
+  if((e.metaKey||e.ctrlKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'){e.preventDefault();undo()}
+ });
  function move(e){
   if(!stroke||e.pointerId!==stroke.id)return;
   const b=canvas.getBoundingClientRect(),x=(e.clientX-b.left)*w/b.width,y=(e.clientY-b.top)*h/b.height;
@@ -59,7 +70,9 @@ function localCutout(img,t,accept){
   draw();
  }
  canvas.onpointerdown=e=>{if(busy||stroke)return;canvas.setPointerCapture(e.pointerId);stroke={id:e.pointerId,keep,r:Math.max(1,Math.min(w,h)*q('input').value/200),points:[]};paths.push(stroke);move(e)};
- canvas.onpointermove=move;canvas.onlostpointercapture=()=>stroke=null;
+ canvas.onpointermove=move;canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{
+  if(stroke?.id===e.pointerId)stroke=null;
+ };
  apply.onclick=()=>{apply.disabled=true;canvas.toBlob(async blob=>{
   if(!d.open)return;
   try{await accept(blob);d.close()}catch{label.textContent=t('请保留一部分主体。','Keep part of the subject.');apply.disabled=false}
