@@ -40,7 +40,7 @@ function show(i){
 }
 [...nav.children].forEach((b,i)=>b.onclick=()=>show(i));
 header.querySelector('.logo').onclick=e=>{e.preventDefault();show(0)};
-library.querySelector('.new-chart').onclick=()=>{show(0);$('file').click()};
+library.querySelector('.new-chart').onclick=()=>{show(0);document.querySelector('#flow button').click();$('file').click()};
 [...library.querySelector('.filters').children].forEach((b,i)=>b.onclick=()=>{filter=i;renderList()});
 $('searchPatterns').oninput=renderList;
 function renderList(){
@@ -88,7 +88,7 @@ async function restore(row){
  $('thumb').src=row.source;$('thumb').hidden=false;$('uploadTitle').textContent='已选择 · 点击更换';
  $('moreBeads').textContent=row.expanded?'更少':'更多豆';$('colorValue').textContent=row.colors;
  for(const [key,value] of [['tone',row.tone],['border',row.mode],['experience',row.experience]])document.querySelectorAll('[data-'+key+']').forEach(b=>{b.classList.toggle('active',b.dataset[key]===value);b.setAttribute('aria-pressed',String(b.dataset[key]===value))});
- show(0);setView('chart');await build(true);if(innerWidth<900)$('stage').scrollIntoView({block:'center'});
+ show(0);setView('chart');await build(true);if(creditJob===row.id&&state.pattern)window.reviewSaved();
 }
 show(0);
 })();

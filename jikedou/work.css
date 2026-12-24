@@ -80,3 +80,10 @@ body:is([data-phase="0"],[data-phase="1"]) .result :is(.canvas-bottom,.view-foot
 #reviewNext[hidden]{display:none!important}
 #stage[inert]{touch-action:auto;cursor:default}
 #reviewNext{width:100%;background:#164638;color:white;border-radius:12px;padding:14px;margin-top:20px;font-weight:600}
+body[data-phase="0"] .controls>.step:not(.upload-section),
+body[data-phase="0"] .little-tip,body[data-phase="0"] .canvas-top,
+body:not([data-phase="0"]) .upload-section,
+body:is([data-phase="2"],[data-phase="3"]) .controls,
+#resumePlan[hidden]{display:none!important}
+body:is([data-phase="2"],[data-phase="3"]) .result{grid-column:1/-1;min-width:0}
+#resumePlan{width:100%;margin-top:12px;padding:14px;border-radius:12px;background:#164638;color:white;font-weight:600}

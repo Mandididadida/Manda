@@ -134,7 +134,7 @@ function showMaker(p){
     }
    }
    title();
-   try{localStorage.setItem(key,JSON.stringify({marks:[...marks],board:board.value,color:chosen,z}));q('#saveNote').textContent=!ids.length?t('本板留空','Empty board'):t('点格子标记或取消 · 本机已保存','Tap to toggle · Saved on device')}
+   saved={marks:[...marks],board:board.value,color:chosen,z};try{localStorage.setItem(key,JSON.stringify(saved));q('#saveNote').textContent=!ids.length?t('本板留空','Empty board'):t('点格子标记或取消 · 本机已保存','Tap to toggle · Saved on device')}
    catch{q('#saveNote').textContent=t('保存失败，请检查本机空间','Could not save progress')}
   }
   function change(a,on){past.push([a,on]);for(const i of a)on?marks.add(i):marks.delete(i);render()}
