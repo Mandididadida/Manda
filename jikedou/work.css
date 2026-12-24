@@ -75,3 +75,8 @@ dialog small.phase{display:block;color:#557362;font:500 12px system-ui;margin:0 
 .size-guide strong{font-size:18px;font-variant-numeric:tabular-nums}
 .size-guide small{font-size:12px;color:#425f52}
 @media(max-width:440px){.size-guide:not([hidden]){gap:6px;padding:8px}}
+body:not(.editing) .result :is(.preview-heading,.materials,.view-footer,.canvas-top,.canvas-bottom),
+body:is([data-phase="0"],[data-phase="1"]) .result :is(.canvas-bottom,.view-footer,#makeNow,#correct,.materials,.preview-heading,#borderPanel),
+#reviewNext[hidden]{display:none!important}
+#stage[inert]{touch-action:auto;cursor:default}
+#reviewNext{width:100%;background:#164638;color:white;border-radius:12px;padding:14px;margin-top:20px;font-weight:600}
