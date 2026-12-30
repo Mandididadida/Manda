@@ -98,15 +98,28 @@ function levels(source,mode,cap=LIMIT){
  cap=Math.max(1,Math.min(LIMIT,cap));
  const result=[];let last=-1;
  // Every candidate is counted including its border. Skip non-increasing aliasing steps.
- for(let long=12;long<=600;long+=2){
+ const extra=[];
+ for(let long=12;long<=600;long++){
   const ratio=Math.min(source.cropW/source.cropH,source.cropH/source.cropW);
   if(long*long*ratio>65000)break;
   const g=outline(sample(source,long,false,true),mode);
   if(g.total>cap)continue;
-  if(g.total>last&&g.total>0){result.push({long,total:g.total,width:g.w,height:g.h});last=g.total}
+  const candidate={long,total:g.total,width:g.w,height:g.h};
+  if(long%2){extra.push(candidate);continue}
+  if(g.total>last&&g.total>0){result.push(candidate);last=g.total}
  }
  if(!result.length)throw new Error('无法生成有效图纸，请换一张图片。');
- return result;
+ // Keep every legacy grid. Insert odd widths only when they preserve the ordering.
+ const fine=[];let j=0;
+ for(const next of result){
+  while(j<extra.length&&extra[j].long<next.long){
+   const mid=extra[j++];
+   if(fine.length&&mid.total>fine[fine.length-1].total&&mid.total<next.total)fine.push(mid);
+  }
+  fine.push(next);
+ }
+ for(;j<extra.length;j++)if(extra[j].total>fine[fine.length-1].total)fine.push(extra[j]);
+ return fine;
 }
 // Image-aware automatic color budget; transparent border beads are separate.
 function autoColors(source,total,maxColors=36){
@@ -127,6 +140,11 @@ function levelAt(levels,amount){
  let i=0;
  while(i+1<levels.length && levels[i+1].total<=target+1e-8)i++;
  return levels[i];
+}
+// Retain the initial balanced layout from charts made with the two-peg slider.
+function initialAmount(levels){
+ const original=levels.filter(l=>l.long%2===0);
+ return amountForTotal(levels,levelAt(original.length?original:levels,16).total);
 }
 function amountForTotal(levels,total){const min=levels[0].total,max=levels[levels.length-1].total;return max===min?0:Math.max(0,Math.min(100,(total-min)/(max-min)*100));}
 function quantize(pixels,maxColors,palette){
@@ -201,7 +219,7 @@ function estimate(total,colors,experience){
  const fmt=m=>m<60?m+' 分钟':(m/60).toFixed(1).replace('.0','')+' 小时';
  return {low,high,text:fmt(low)+' – '+fmt(high)};
 }
-function pegGrid(ctx,W,H,x,y,s,d=1){
+function pegGrid(ctx,W,H,x,y,s,d=1,showPegs=true){
  if(s<=0)return;
  ctx.save();
  ctx.fillStyle='#f2f4ef';ctx.fillRect(0,0,W,H);
@@ -210,7 +228,7 @@ function pegGrid(ctx,W,H,x,y,s,d=1){
  for(let a=x+Math.ceil(-x/(s*stride))*s*stride;a<W;a+=s*stride){ctx.moveTo(a,0);ctx.lineTo(a,H)}
  for(let b=y+Math.ceil(-y/(s*stride))*s*stride;b<H;b+=s*stride){ctx.moveTo(0,b);ctx.lineTo(W,b)}
  ctx.stroke();
- if(s>=7*d){
+ if(showPegs&&s>=7*d){
   ctx.fillStyle='#b9c7bc';ctx.beginPath();
   const r=Math.min(s*.14,3*d);
   for(let a=x+Math.floor(-x/s)*s+s/2;a<W;a+=s)for(let b=y+Math.floor(-y/s)*s+s/2;b<H;b+=s){
@@ -220,17 +238,40 @@ function pegGrid(ctx,W,H,x,y,s,d=1){
  }
  ctx.restore();
 }
+// A single upright, filled five-point star, 82% of the cell width.
+// Canvas coordinates keep the same shape across devices and fonts.
+const focusStar=[
+ [.50,.11],[.62,.38],[.91,.41],[.69,.60],[.75,.89],
+ [.50,.74],[.25,.89],[.31,.60],[.09,.41],[.38,.38]
+];
+function focusCell(ctx,x,y,s,active,done){
+ const pending=active&&!done,gap=Math.min(1.2,s*.04);
+ ctx.fillStyle=pending?'#00685C':'#e1e6e0';
+ ctx.fillRect(x+gap,y+gap,s-2*gap,s-2*gap);
+ if(!pending)return;
+ ctx.fillStyle='#ffffff';
+ ctx.beginPath();
+ ctx.moveTo(x+s*focusStar[0][0],y+s*focusStar[0][1]);
+ for(let i=1;i<focusStar.length;i++){
+  const point=focusStar[i];
+  ctx.lineTo(x+s*point[0],y+s*point[1]);
+ }
+ ctx.closePath();
+ ctx.fill();
+}
 function draw(ctx,p,width,height,options){
  const o=options||{},base=Math.min((width-36)/p.width,(height-36)/p.height),z=o.zoom||1,s=base*z,ox=(width-p.width*base)/2*z+(o.panX||0),oy=(height-p.height*base)/2*z+(o.panY||0);
  ctx.clearRect(0,0,width,height);ctx.fillStyle='#fcfbf7';ctx.fillRect(0,0,width,height);
- if(o.adaptive)pegGrid(ctx,width,height,ox,oy,s,o.adaptive/14);
+ const focus=o.focus&&o.selected;
+ if(o.adaptive)pegGrid(ctx,width,height,ox,oy,s,o.adaptive/14,!focus);
  for(let i=0;i<p.cells.length;i++){
   const index=p.cells[i],x=ox+(i%p.width)*s,y=oy+Math.floor(i/p.width)*s;
   if(index<0||x+s<0||y+s<0||x>width||y>height)continue;const c=p.colors[index],muted=o.selected&&c.code!==o.selected;
+  if(focus){focusCell(ctx,x,y,s,!muted,o.marks&&o.marks.has(i));continue}
   ctx.fillStyle=muted?'#d8d7d3':c.hex;
   if(o.beads){ctx.beginPath();ctx.arc(x+s/2,y+s/2,s*.45,0,Math.PI*2);ctx.fill();ctx.fillStyle=muted?'#efeeeb':'#fcfbf7';ctx.beginPath();ctx.arc(x+s/2,y+s/2,s*.13,0,Math.PI*2);ctx.fill()}
   else{ctx.fillRect(Math.round(x),Math.round(y),Math.round(x+s)-Math.round(x),Math.round(y+s)-Math.round(y));if(c.transparent){ctx.strokeStyle='#819994';ctx.lineWidth=Math.max(.5,s*.04);ctx.strokeRect(x+s*.2,y+s*.2,s*.6,s*.6)}}
-  if(o.labels&&(!o.adaptive||s>=o.adaptive)){ctx.fillStyle=muted?'#777':((c.rgb[0]*.299+c.rgb[1]*.587+c.rgb[2]*.114)>145?'#242722':'#fff');ctx.font=Math.min(28,s*.34)+'px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(c.transparent?(typeof document!=='undefined'&&document.documentElement.lang==='en'?'CLR':'透'):c.code,x+s/2,y+s/2)}
+  if(o.labels&&(!o.adaptive||s>=o.adaptive)){ctx.fillStyle=muted?'#777':((c.rgb[0]*.299+c.rgb[1]*.587+c.rgb[2]*.114)>145?'#242722':'#fff');ctx.font=Math.min(28,s*.34)+'px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(c.transparent?((o.en||typeof document!=='undefined'&&document.documentElement.lang==='en')?'CLR':'透'):c.code,x+s/2,y+s/2)}
  }
  if(o.labels&&(!o.adaptive||s>=o.adaptive)){
   for(let x=0;x<=p.width;x++){ctx.beginPath();ctx.strokeStyle=x%10===0?'#597c8490':'#48534d30';ctx.lineWidth=x%10===0?1:.4;ctx.moveTo(ox+x*s,oy);ctx.lineTo(ox+x*s,oy+p.height*s);ctx.stroke()}
@@ -239,7 +280,7 @@ function draw(ctx,p,width,height,options){
  }
 }
 function drawExport(ctx,p,width,height,brand){
- ctx.fillStyle='#fff';ctx.fillRect(0,0,width,height);ctx.fillStyle='#273a31';ctx.font='bold 28px sans-serif';ctx.fillText('几颗豆 · 拼豆图纸',28,44);ctx.font='16px sans-serif';ctx.fillText(brand+'  |  '+p.width+' × '+p.height+' 格  |  '+p.total+' 颗  |  '+({none:'不包边',half:'半包边',full:'全包边'}[p.mode]),28,74);
+ ctx.fillStyle='#fff';ctx.fillRect(0,0,width,height);ctx.fillStyle='#273a31';ctx.font='bold 28px sans-serif';ctx.fillText('BeadTempo · 拼豆图纸',28,44);ctx.font='16px sans-serif';ctx.fillText(brand+'  |  '+p.width+' × '+p.height+' 格  |  '+p.total+' 颗  |  '+({none:'不包边',half:'半包边',full:'全包边'}[p.mode]),28,74);
  const gh=p.height*22+36;ctx.save();ctx.translate(20,96);draw(ctx,p,width-40,gh,{labels:true});ctx.restore();
  const cols=Math.max(1,Math.floor((width-40)/240));let y=gh+122;
  p.colors.filter(c=>c.count).sort((a,b)=>b.count-a.count).forEach((c,i)=>{let x=24+(i%cols)*240,cy=y+Math.floor(i/cols)*46;ctx.fillStyle=c.hex;ctx.fillRect(x,cy,24,24);ctx.strokeStyle='#89958e';ctx.strokeRect(x,cy,24,24);ctx.fillStyle='#263c30';ctx.font='14px sans-serif';ctx.fillText((c.transparent?'透明豆（待匹配）':c.code)+' × '+c.count,x+32,cy+18)});
@@ -256,5 +297,5 @@ function plans(levels,current){
      amount:Math.min(100,amountForTotal(levels,level.total)+1e-7),active:level.total===current};
  }).filter((item,i,all)=>!i||item.total!==all[i-1].total);
 }
-const api={pegGrid,levelAt,cartoon,plans,tone,LIMIT,prepare,sample,outline,levels,autoColors,amountForTotal,generate,estimate,draw,drawExport,lab};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.BeadEngine=api;
+const api={initialAmount,pegGrid,focusCell,levelAt,cartoon,plans,tone,LIMIT,prepare,sample,outline,levels,autoColors,amountForTotal,generate,estimate,draw,drawExport,lab};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.BeadEngine=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

@@ -1,5 +1,9 @@
 (function(){
 const words={
+ '只有两小时，':'In two hours,','能拼完这张图吗':'what can I make','？':'?',
+ '选一张照片，拖动滑块比较细节和用时。也可以先选时长，看看能拼多精细。':'Choose a photo and slide to compare detail and time. Or set your time first and see what fits.',
+ '调整精细度与用时':'Plan detail and time','预计排豆及换色':'Placement & color changes',
+ "制图":"Create","估算":"Estimate","辅助拼豆":"Guide","先选一张照片，或打开已存图纸。":"Choose a photo or open a saved pattern first.","先检查图纸和包边，再开始辅助拼豆。":"Review your pattern and border before starting the guide.",
  "默认 MARD 221；其他也采用 MARD 参考配色。":"MARD 221 is the default, including for Other.",
  "请选择 JPG、PNG 或 WebP 图片。":"Choose a JPG, PNG or WebP image.",
  "图片超过 15 MB，请压缩后重试。":"Choose an image up to 15 MB.",
@@ -15,17 +19,17 @@ const words={
 "去背景 / 卡通画":"Cutout / Cartoon","照片怎么拼？":"Prepare your photo","真人照片在少量豆子下容易丢失五官。建议先裁近人物、去掉背景，或使用 Q 版图片。保留完整照片时可增加豆量。":"Faces lose detail with fewer beads. Crop closer, remove the background or use a chibi illustration. For full photos, try more beads.","卡通画 · 简化颜色，强化轮廓":"Cartoon · Simplify colors and define edges","可搭配去背景使用。":"Works with background removal.","保留背景生成":"Keep background","AI 去背景":"AI cutout","全图预览 · 放大显示色号":"Zoom in for codes","去背景和卡通画已在上传时开放。":"Cutout and cartoon are available on upload.","选择保留原图，或让 AI 移除背景。也可以先在主体内部轻点，再识别。":"Keep the background or remove it. Tap the subject to guide selection.",
 "改名":"Rename","搜索名称、品牌或尺寸":"Search by name, brand or size","选择品牌与色卡":"Choose a palette","手动输入":"Enter manually","输入品牌或套装名称":"Enter brand or set","请选择优肯系列。C197、M221 和旧版 174 的编号不同。":"Select Artkal C197, M221 or legacy 174.","此商家尚无已核对的独立色卡，请按豆袋选择系列或选择其他。":"No verified palette. Check the bag or choose Other.","暂时无法匹配色卡，请从上方选择品牌或使用通用编号。":"Unknown set. Select a palette to replace generic codes.","包含多个品牌，请只选择豆袋上实际标注的一个品牌。":"Multiple brands found. Select the one printed on the bag.","默认采用 MARD 221 参考配色和色号；其他品牌实物请对照色卡选豆。":"Using MARD 221 as a reference. Check your physical beads.","商品标题或店铺名不能确定色卡，请点选豆袋上的实际品牌。":"Select the brand shown on the bead bag.",
 "首页":"Home","我的":"Me","我的图纸":"My patterns","＋ 新建图纸":"+ New pattern","继续制作":"Continue making","最近制作":"Recent patterns","本机保存最近 12 张图纸，清除浏览器数据后无法恢复。":"The last 12 patterns stay on this browser until you clear its data.","还没有图纸":"No patterns yet","选择图片，开始第一张图纸":"Choose a photo to start","拍照小提示":"Photo tips","主体清晰":"Clear subject","光线充足":"Good lighting","背景简单":"Simple background","剩余次数":"Credits left","本机创作":"Local workspace","删除":"Delete","新手指南":"Getting started","本机存储空间不足，图纸未保存。":"Storage unavailable. Pattern not saved.","全部":"All","制作中":"In progress","已完成":"Completed","标记完成":"Mark done","继续编辑":"Reopen",
- "几颗豆 · 把喜欢，拼成日常": "Jikedou · Bead Studio",
- "几颗豆": "Jikedou",
+ "BeadTempo 拼豆制图与规划助手": "BeadTempo – Fuse Bead Pattern Maker & Planner",
+ "BeadTempo": "BeadTempo",
  "拼豆工坊": "Bead Studio",
  "把灵感，留在指尖": "Made by hand",
  "高级版": "Pro",
  "更多次数": "Get credits",
  "新手指南 ↗": "Guide ↗",
- "给自己一点慢下来的时间": "A little time for yourself",
+ "拼豆制图与规划助手": "Fuse Bead Pattern Maker & Planner",
  "把喜爱，": "Make what you love,",
  "一颗一颗拼出来": "one bead at a time",
- "从一张图片开始，找到适合你的豆量和节奏。": "Start with a photo. Choose the detail and pace that suit you.",
+ "把照片变成图纸，估算用量和时间，再对照高亮色号，在拼豆板上逐色摆豆。": "Turn a photo into a pattern, estimate beads and time, then follow each highlighted color on your pegboard.",
  "选一张图": "Pick a photo",
  "留一段慢时光": "Take your time",
  "选一张喜欢的图片": "Choose a photo",
@@ -100,7 +104,7 @@ const words={
  "你的颜色清单，会在这里出现。": "Your colors will appear here.",
  "选好配色与包边，就可以开始了。": "Check your colors and border before you start.",
  "轻点图纸，进入全屏 →": "Tap for full screen →",
- "几颗豆，拼一点喜欢。": "Jikedou · Made bead by bead",
+ "BeadTempo，拼一点喜欢。": "BeadTempo · Made bead by bead",
  "色卡与耗时说明": "Colors and timing",
  "要移除图片背景吗？": "Remove the background?",
  "保留原图可直接生成；移除背景后，先确认主体再开始。": "Keep the photo as it is, or check the cutout before making your pattern.",
@@ -140,9 +144,9 @@ const words={
  "暂未开放": "Unavailable",
  "新用户共有3次免费体验，无每周赠送。用完后可通过兑换码增加次数；邀请好友可再获得奖励次数。": "New users get 3 starter credits. There is no weekly refill. Redeem a code or invite friends for more.",
  "返回创作": "Back to studio",
- "几颗豆 · 兑换码管理": "Jikedou · Codes",
+ "BeadTempo · 兑换码管理": "BeadTempo · Codes",
  "← 返回创作台": "← Studio",
- "几颗豆 / 自留版": "Jikedou / Owner",
+ "BeadTempo / 自留版": "BeadTempo / Owner",
  "兑换码管理": "Manage codes",
  "正在读取账号…": "Checking account…",
  "账号登录": "Sign in",
@@ -175,7 +179,7 @@ const words={
  "含分豆、排豆、核对与熨烫。按时间规划时，熟练度也会影响豆量。": "Includes sorting, placement, checking and ironing. In Time mode, your pace also affects the bead count.",
  "含分豆、排豆、核对与熨烫。切换熟练度只调整预估时间。": "Includes sorting, placement, checking and ironing. Experience changes the estimate only.",
  "请使用已配置的管理员账号登录。": "Sign in with your administrator account.",
- "登录几颗豆": "Sign in to Jikedou",
+ "登录BeadTempo": "Sign in to BeadTempo",
  "输入已配置的账号和密码，暂不开放注册。": "Use your existing account. Registration is closed.",
  "账号": "Username",
  "密码": "Password",
@@ -241,7 +245,7 @@ Object.assign(words,{
  '不填也可以，先用通用配色开始。':'Leave blank to start with a generic palette.'
 });
 function translate(s){
- if(typeof s!=='string'||!/[一-龥。]/.test(s))return s;
+ if(typeof s!=='string'||!/[一-龥。？]/.test(s))return s;
  const key=s.trim();
  if(words[key])return s.replace(key,words[key]);
  return s.replace(/；从滑轨 ([\d.]+)% 起/g,' · from $1% on the slider')

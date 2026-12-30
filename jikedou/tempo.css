@@ -1,0 +1,80 @@
+/* BeadTempo · check exact codes and keep the chart intact. */
+#stash [hidden],#focusLegend[hidden],body:not([data-phase="2"]) :is(#stockReview,.stock-migration){display:none!important}
+#stockTitle{display:block;font-size:16px}
+#stockStatus,#stockReview,.stock-migration,#stockCompare small{line-height:1.55;white-space:pre-line;overflow-wrap:anywhere;font-size:13px}
+#stockStatus,#stockReview,.stock-migration{border-left:3px solid #8ba895;background:#edf3e9;padding:10px 12px;margin:8px 0 12px;border-radius:2px 10px 10px 2px;color:#224c3b}
+#stockList{grid-template-columns:repeat(auto-fit,minmax(min(100%,218px),1fr));max-height:209px;overscroll-behavior:contain;gap:0 12px;scrollbar-width:thin}
+#stockList div{border-bottom:1px solid #e3e9df;padding:4px 0}
+#stockList label{cursor:pointer;min-height:39px;flex:1;font-weight:600;gap:7px}
+#stockList label span{color:#5d7064;font-weight:400;font-size:13px}
+#stockList label input{width:17px;height:17px;accent-color:#174637;margin:0}
+#planner #stockList input[type=number]{width:72px;height:36px;font-size:15px}
+#stockList input::placeholder{font-size:13px}
+#planner #stockPreview,#stockCompare .go{width:100%;margin:8px 0;padding:12px 6px;background:#174637;color:white}
+#planner #clearStock{width:100%;font-size:13px;padding:7px}
+#stockTools button:disabled{opacity:.5;cursor:default}
+.stock-pair,.guide-modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;text-align:center}
+.stock-pair figure{margin:0;font-size:14px;font-weight:600}
+.stock-pair canvas{width:100%;height:auto;margin-top:8px;border-radius:10px;border:1px solid #dde5da}
+#stockCompare p{line-height:1.6}
+.preview-codes{display:flex;flex-wrap:wrap;gap:5px;font-size:13px}
+.preview-codes span{display:inline-flex;align-items:center;gap:6px;background:#f3f4ee;border-radius:8px;padding:6px 8px}
+.preview-codes i{width:15px;height:15px}
+.guide-modes{gap:3px;background:#eef2e9;padding:3px;border-radius:13px;margin:6px 0}
+.guide-modes button{font-weight:600}
+#focusLegend,#focusLegend span{display:flex;align-items:center;gap:6px}
+#focusLegend{justify-content:space-between;flex-wrap:wrap;font-size:13px;margin:10px 0;line-height:1.45}
+#focusLegend em{display:grid;place-items:center;width:21px;height:21px;background:#00685C;color:#fff;font:normal 19px/1 sans-serif}
+#colorGuide .paper{overscroll-behavior:contain;touch-action:pan-x pan-y}
+#colorGuide progress{height:8px}
+@media(max-width:480px){
+ #colorGuide{padding:13px}
+ #colorGuide .line{margin:6px 0}
+ #colorGuide #board{flex:1}
+ #colorGuide .paper{max-height:39dvh}
+ #colorGuide small{line-height:1.5;font-size:12px}
+ #focusLegend{font-size:12px}
+ #colorGuide .line button{padding:9px}
+ #stockCompare{padding:13px}
+}
+
+#colorGuide>.line:first-child{position:sticky;top:-18px;padding:8px 0;background:#fffefa;z-index:2;border-bottom:1px solid #e1e8dc;margin:0;box-shadow:0 7px 0 #fffefa}
+#colorGuide>.line:first-child button,#stockCompare>.line:first-child button{width:42px;padding:0;font-size:18px}
+#colorGuide .guide-tools{justify-content:flex-end;gap:5px}
+#colorGuide .guide-tools #board{margin-right:auto;min-width:0;max-width:calc(100% - 148px);flex:1}
+#colorGuide .guide-tools button{min-width:40px}
+#colorGuide .guide-tools #fitGuide{min-width:48px}
+#colorGuide #saveNote{margin-bottom:8px}
+#colorGuide .paper{background:#f2f4ef}
+#colorGuide .paper canvas{touch-action:pan-x pan-y}
+#colorGuide #paint{min-width:0}
+@media(max-width:480px){#colorGuide>.line:first-child{top:-13px}}
+
+#stockCompare .stock-pair button{position:relative;padding:0;width:100%;color:#174637;background:transparent}
+#stockCompare .stock-pair button span{position:absolute;bottom:6px;right:6px;border-radius:6px;padding:2px 6px;background:#fffefaeb;color:#174637;font-size:12px;border:1px solid #dae2d7}
+#stockZoom .paper{max-height:63dvh;overscroll-behavior:contain}
+#stockZoom .paper canvas{max-width:none}
+#stockZoom .line button{min-width:40px}
+
+#colorGuide section>small:first-child{margin:11px 0 9px;font-size:13px;line-height:1.5}
+#colorGuide #timeLeft{margin:0}
+#colorGuide .line{margin-block:6px}
+#colorGuide .guide-tools{margin-top:4px}
+#colorGuide #focusLegend{margin:6px 0}
+#colorGuide #saveNote{margin:5px 0;font-size:12px}
+#colorGuide #allColor{padding:8px 10px}
+#colorGuide .guide-modes button{padding-block:7px}
+#colorGuide .guide-extras .session:first-child:has(.pace-fields){display:block}
+#colorGuide>.line:first-child{padding-top:2px}
+#colorGuide section>small:first-child{margin:8px 0 6px}
+#colorGuide .guide-tools button{padding:6px}
+#colorGuide .guide-tools #board{padding-block:6px}
+#colorGuide #paint{padding-block:6px}
+#colorGuide progress{display:block;margin:5px 0 9px}
+#colorGuide .guide-extras{margin-top:16px}
+#colorGuide .guide-extras .session{margin-bottom:0}
+#colorGuide .guide-extras .session:first-child{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:5px}
+#colorGuide .guide-extras .session:first-child button{margin:0}
+#colorGuide .guide-extras .session:has(.pace-fields) button{margin:6px 5px 4px 0}
+#colorGuide .guide-extras .session:empty{display:none}
+@media(min-width:481px){#colorGuide .paper{max-height:40dvh}}

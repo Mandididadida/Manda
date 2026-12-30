@@ -134,17 +134,25 @@ function showMaker(p){
  }
  title();
  makeNow.onclick=()=>{
-  const d=workSheet(t('按颜色制作','Make by color'),t),q=s=>d.querySelector(s);
-  q('section').innerHTML=`<div class="line"><span id="made"></span><span id="remaining"></span></div><progress></progress>
-  <div class="line"><select id="board" aria-label="${t('拼板','Board')}"></select><button id="less">−</button><button id="more">＋</button></div>
+  const d=workSheet(t('按色拼','Make by color'),t),q=s=>d.querySelector(s);
+  d.id='colorGuide';
+  let focus=saved.focus===true;
+  q('section').innerHTML=`<small id="guideHint"></small><div class="line"><span id="made"></span><span id="remaining"></span></div><progress></progress>
+  <details id="timeLeft"><summary>${t('查看预计剩余时间','Estimate time left')}</summary><span></span></details>
+  <div class="line guide-tools"><select id="board" aria-label="${t('拼板','Board')}"></select><button id="less" aria-label="${t('缩小','Zoom out')}">−</button><button id="fitGuide">${t('全图','Fit')}</button><button id="more" aria-label="${t('放大','Zoom in')}">＋</button></div>
+  <div class="guide-modes" role="group" aria-label="${t('图纸显示','Display mode')}">
+   <button id="colorMode">${t('彩色','Color')}</button><button id="focusMode">${t('专注模式','Focus mode')}</button>
+  </div>
+  <div id="focusLegend" hidden><strong></strong><span><em aria-hidden="true">★</em>${t('待摆位置','Place here')}</span></div>
   <div class="paper"><canvas></canvas></div><small id="saveNote"></small>
   <div class="line"><i></i><select id="paint" aria-label="${t('颜色','Color')}"></select><button id="allColor" class="go"></button></div>
-  <div class="line"><button id="undoMake">${t('撤销','Undo')}</button><button id="nextColor">${t('下一未完成色 →','Next unfinished →')}</button></div>`;
+  <div class="line"><button id="undoMake">${t('撤销','Undo')}</button><button id="nextColor">${t('下一未完成色 →','Next unfinished →')}</button></div>
+  <div class="guide-extras"></div>`;
   const board=q('#board'),paint=q('#paint'),canvas=q('canvas'),ctx=canvas.getContext('2d'),past=[];
   const {columns,rows}=BeadBoards.plan(p.width,p.height);
   board.add(new Option(t('整幅图纸','All boards'),'-1'));
   for(let j=0;j<rows;j++)for(let i=0;i<columns;i++)board.add(new Option(t('第 '+(j+1)+' 行 · 第 '+(i+1)+' 列','Row '+(j+1)+' · Col '+(i+1)),j*columns+i));
-  board.value=saved.board??'-1';
+  board.value=state.selected?'-1':(saved.board??'-1');
   let ids,colors,cell,ox,oy,w,h,z=saved.z||1;
   function loadBoard(prefer){
    const n=+board.value;
@@ -162,6 +170,7 @@ function showMaker(p){
   }
   function render(){
    const chosen=+paint.value,list=colors.get(chosen)||[],left=list.filter(i=>!marks.has(i));
+   q('#timeLeft span').textContent=Making.timeLabel(Making.remaining(p,marks,StudioSession.speed()),document.documentElement.lang==='en')+t(' · 按整图未标记的豆子估算',' · All unmarked beads');
    q('#made').textContent=t('已完成 ','Done ')+marks.size+' / '+p.total;
    q('#remaining').textContent=t('剩余 ','Left ')+(p.total-marks.size);
    q('progress').max=p.total;q('progress').value=marks.size;
@@ -171,28 +180,44 @@ function showMaker(p){
    for(const o of paint.options){
     const a=colors.get(+o.value);o.textContent=(p.colors[+o.value].transparent?t('透明包边','Clear border'):p.colors[+o.value].code)+' · '+a.filter(i=>marks.has(i)).length+'/'+a.length;
    }
-   cell=Math.max(4,Math.floor((q('.paper').clientWidth-2)/Math.max(1,w)))*z;
-   cell=Math.min(38,cell);
+   q('#colorMode').setAttribute('aria-pressed',!focus);
+   q('#focusMode').setAttribute('aria-pressed',focus);
+   q('#guideHint').textContent=focus
+    ?t('轻点星星标记完成，再点原格取消。点其他格换色。','Tap a star to mark it. Tap again to undo. Tap another color to switch.')
+    :t('点亮起的格子标记完成，点其他格子切换色号。','Tap a highlighted cell to mark it. Tap another color to switch.');
+   q('#focusLegend').hidden=!focus||!list.length;
+   const code=p.colors[chosen]?.transparent?t('透明','Clear'):p.colors[chosen]?.code;
+   q('#focusLegend strong').textContent=list.length?code+' · '+t('剩余 '+left.length+' 颗',left.length+' left'):'';
+   canvas.setAttribute('aria-label',list.length?paint.selectedOptions[0].textContent:t('空板','Empty board'));
+   const paper=q('.paper'),maxH=parseFloat(getComputedStyle(paper).maxHeight);
+   const fit=Math.min((paper.clientWidth-2)/Math.max(1,w),(maxH-2)/Math.max(1,h));
+   cell=Math.min(38,(fit<1?fit:Math.floor(fit))*z);
+   q('#less').disabled=q('#fitGuide').disabled=z===1;
+   q('#more').disabled=cell>=38||z>=32;
    const W=Math.max(1,w*cell),H=Math.max(1,h*cell),scale=Math.min(2,4000/Math.max(W,H));
-   canvas.width=Math.round(W*scale);canvas.height=Math.round(H*scale);canvas.style.width=W+'px';canvas.style.height=H+'px';canvas.style.maxWidth='none';ctx.scale(scale,scale);
-   E.pegGrid(ctx,W,H,0,0,cell);
+   canvas.width=Math.round(W*scale);canvas.height=Math.round(H*scale);canvas.style.width=W+'px';canvas.style.height=H+'px';canvas.style.maxWidth='none';ctx.scale(canvas.width/W,canvas.height/H);
+   E.pegGrid(ctx,W,H,0,0,cell,1,!focus);
    for(const i of ids){
     const x=(i%p.width-ox)*cell,y=(Math.floor(i/p.width)-oy)*cell,c=p.colors[p.cells[i]],active=p.cells[i]===chosen;
-    ctx.globalAlpha=active?1:.23;ctx.fillStyle=c.hex;ctx.fillRect(x,y,cell,cell);ctx.globalAlpha=1;
+    if(focus){E.focusCell(ctx,x,y,cell,active,marks.has(i));continue}
+    ctx.globalAlpha=active?1:.55;ctx.fillStyle=active?c.hex:'#d7dcd6';ctx.fillRect(x,y,cell,cell);ctx.globalAlpha=1;
     ctx.strokeStyle=active?'#173f32':'#ffffff80';ctx.strokeRect(x,y,cell,cell);
     if(marks.has(i)||cell>=23){
      ctx.fillStyle=c.rgb[0]*.3+c.rgb[1]*.6+c.rgb[2]*.1>142?'#172f27':'white';ctx.font='bold '+cell*(marks.has(i)?.72:.3)+'px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(marks.has(i)?'✓':c.code,x+cell/2,y+cell/2);
     }
    }
    title();
-   saved={marks:[...marks],board:board.value,color:chosen,z};try{localStorage.setItem(key,JSON.stringify(saved));q('#saveNote').textContent=!ids.length?t('本板留空','Empty board'):t('点格子标记或取消 · 本机已保存','Tap to toggle · Saved on device')}
+   saved={...saved,marks:[...marks],board:board.value,color:chosen,z,focus};try{localStorage.setItem(key,JSON.stringify(saved));q('#saveNote').textContent=!ids.length?t('本板留空','Empty board'):t('点格子标记或取消 · 本机已保存','Tap to toggle · Saved on device')}
    catch{q('#saveNote').textContent=t('保存失败，请检查本机空间','Could not save progress')}
   }
   function change(a,on){past.push([a,on]);for(const i of a)on?marks.add(i):marks.delete(i);render()}
   canvas.onclick=e=>{
-   const x=Math.floor(e.offsetX/cell),y=Math.floor(e.offsetY/cell),i=(y+oy)*p.width+x+ox;
+   const rect=canvas.getBoundingClientRect();
+   const x=Math.floor((e.clientX-rect.left)/cell),y=Math.floor((e.clientY-rect.top)/cell),i=(y+oy)*p.width+x+ox;
+   if(x<0||x>=w||y<0||y>=h)return;
    if(!ids.includes(i))return;
-   paint.value=p.cells[i];change([i],!marks.has(i));
+   if(+paint.value!==p.cells[i]){paint.value=p.cells[i];render();return}
+   change([i],!marks.has(i));
   };
   q('#allColor').onclick=()=>{const a=colors.get(+paint.value),left=a.filter(i=>!marks.has(i));change(left.length?left:a,!!left.length)};
   q('#undoMake').onclick=()=>{const [a,on]=past.pop();for(const i of a)on?marks.delete(i):marks.add(i);render()};
@@ -201,8 +226,24 @@ function showMaker(p){
    const next=a.slice(j+1).concat(a.slice(0,j+1)).find(c=>colors.get(c).some(i=>!marks.has(i)));
    if(next!==undefined){paint.value=next;render()}else q('#saveNote').textContent=t('当前范围已完成','This section is complete');
   };
-  q('#more').onclick=()=>{z=Math.min(10,z+1);render()};q('#less').onclick=()=>{z=Math.max(1,z-1);render()};
+  function zoomChart(value){
+   const paper=q('.paper');
+   const x=(paper.scrollLeft+Math.min(canvas.clientWidth,paper.clientWidth)/2)/cell;
+   const y=(paper.scrollTop+Math.min(canvas.clientHeight,paper.clientHeight)/2)/cell;
+   z=value;render();
+   paper.scrollLeft=x*cell-paper.clientWidth/2;paper.scrollTop=y*cell-paper.clientHeight/2;
+  }
+  q('#more').onclick=()=>zoomChart(Math.min(32,z+1));
+  q('#less').onclick=()=>zoomChart(Math.max(1,z-1));
+  q('#fitGuide').onclick=()=>zoomChart(1);
+  q('#colorMode').onclick=()=>{focus=false;render()};
+  q('#focusMode').onclick=()=>{focus=true;render()};
   board.onchange=()=>loadBoard(+paint.value);paint.onchange=render;
-  loadBoard(saved.color);
+  const chosen=state.selected?p.colors.findIndex(c=>c.code===state.selected):saved.color;
+  loadBoard(chosen);
+  const reflow=()=>{if(d.open)zoomChart(z)};
+  window.addEventListener('resize',reflow);
+  d.addEventListener('close',()=>window.removeEventListener('resize',reflow),{once:true});
+  StudioSession.attach(d,key,p,bounds=>[p.colors[+paint.value]?.code,bounds,ox,oy,w,h,marks]);
  };
 }

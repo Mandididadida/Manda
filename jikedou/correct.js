@@ -12,10 +12,14 @@ const correct=(()=>{
   if(j<0)j=p.colors.push({...c,count:0})-1;
   old.count--;p.cells[i]=j;p.colors[j].count++;
  }
+ function apply(p,options){
+  const id=workKey(p)+'|'+state.brandMatch.name+'|'+state.tone+'|'+(options.pal||[]).map(c=>c.code).join(',');
+  for(const [i,from,to] of edits[id]||[])assign(p,i,to);
+  return id;
+ }
  function bind(p,options){
   plan=options;
-  key=workKey(p)+'|'+state.brandMatch.name+'|'+state.tone+'|'+(options.pal||[]).map(c=>c.code).join(',');
-  for(const [i,from,to] of edits[key]||[])assign(p,i,to);
+  key=apply(p,options);
   open.hidden=false;open.textContent=t('局部纠色','Edit bead colors')+'  ↗';
  }
  function edit(){
@@ -92,5 +96,5 @@ const correct=(()=>{
  }
  let baseLength;
  open.onclick=edit;
- return {bind(p,o){baseLength=p.colors.length;bind(p,o)},history:()=>edits,load:(data)=>{edits=data||{}}};
+ return {apply,bind(p,o){baseLength=p.colors.length;bind(p,o)},history:()=>edits,load:(data)=>{edits=data||{}}};
 })();

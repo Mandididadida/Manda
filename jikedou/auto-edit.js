@@ -147,7 +147,7 @@ const AutoEdit=(()=>{
      if(!valid())return;
      recoverLink.href=src;
      if(src.startsWith('https:'))recoverLink.removeAttribute('download');
-     else recoverLink.download='Jikedou-edit.png';
+     else recoverLink.download='BeadTempo-edit.png';
      recovery.hidden=false;
      message(t('已出图，但无法自动读取。先保存原结果再手动导入，避免重复扣费。','The edit is ready. Save and import it manually to avoid another charge.'),true);
     }

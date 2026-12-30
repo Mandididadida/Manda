@@ -50,9 +50,10 @@ const PhotoChoice=(()=>{
     <div class="draft">
      <div class="draft-pair"><img id="draftPhoto" alt="${t('制图来源','Source photo')}"><span aria-hidden="true">→</span><canvas width="200" height="200" aria-label="${t('拼豆预览','Pattern preview')}"></canvas></div>
      <div class="draft-stats"><label for="draftAmount" id="previewName"></label>
-      <strong id="draftTotal"></strong><small id="draftMetrics"></small><small id="draftBoards"></small>
+      <strong id="draftTotal"></strong><small id="draftMetrics"></small><small id="draftBoards"></small><small id="draftTime"></small>
      </div>
     </div>
+    ${settings.fitTime?'<small id="timeMatchNote">'+t('这是调整前的预览。下一步会按可用时间匹配精细度。','This is your starting detail. The next step fits the pattern to your available time.')+'</small>':''}
     <input type="range" min="0" max="100" step="any" id="draftAmount" aria-label="${t('调整豆量','Adjust bead count')}">
     <div class="range-ends"><span>${t('少量','Fewer beads')}</span><span>${t('精细','More detail')}</span></div>
     <div class="prep-row" id="localControls"><button id="deviceCut" type="button">${t("本机抠图","Local cutout")}</button><button id="toon" aria-pressed="false">${t('本地卡通滤镜','Cartoon filter')}</button><span>${t('在本机处理，不消耗云端额度','On device · no AI credits')}</span></div>
@@ -181,6 +182,8 @@ const PhotoChoice=(()=>{
    frame=requestAnimationFrame(()=>{
     const c=q('canvas'),colors=E.autoColors(source,level.total,221);
     const chart=E.generate(source,level,settings.mode,colors,settings.palette);
+    const stats=Making.timing(chart,StudioSession.speed());
+    q('#draftTime').textContent=t('约 ','About ')+Making.timeLabel(stats.work,en);
     sizeGuide.show(amount.nextElementSibling,chart);
     E.draw(c.getContext('2d'),chart,c.width,c.height,{});
    });

@@ -172,3 +172,5 @@ body:has(.photo-choice[open]){overflow:hidden}
  .auto-line strong{font-size:13px}
  .auto-line small{font-size:11px}
 }
+.saved-home{display:block;background:transparent;color:#245540;padding:12px 0;text-decoration:underline;text-underline-offset:4px}
+@media(max-width:899px){.studio-nav button{min-width:0;padding-inline:2px;white-space:nowrap}}

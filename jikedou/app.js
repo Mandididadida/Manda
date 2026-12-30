@@ -26,7 +26,9 @@ function matchBrand(){
  state.brandMatch=BeadBrands.resolve($('brand').value);state.matched=state.brandMatch.matched;
  $('brandNote').textContent=state.brandMatch.note;
 }
-function time(){if(!state.pattern)return;const p=state.pattern,t=E.estimate(p.total,p.colors.filter(c=>c.count).length,state.experience);$('time').textContent=t.text;$('timeNote').textContent='含分豆、排豆、核对与熨烫。按时间规划时，熟练度也会影响豆量。';}
+function time(){if(!state.pattern)return;const p=state.pattern;
+ $('time').textContent=Making.minutes(p.total,p.colors.filter(c=>c.count).length,StudioSession.speed())+StudioSession.tr(' 分钟',' min');
+ $('timeNote').textContent=StudioSession.note();planner.forecast();}
 function notify(message){$('status').textContent=message}
 function fileNotice(message){$('fileNotice').textContent=message}
 async function build(rebuild){
@@ -36,23 +38,32 @@ async function build(rebuild){
   matchBrand();
   const access=BeadMembership.policy(Membership.isPro()),safe=BeadMembership.clamp(Membership.isPro(),{mode:state.mode,expanded:state.expanded,maxColors:$('colors').value});state.mode=safe.mode;state.expanded=safe.expanded;$('colors').max=access.colors;$('colors').value=safe.maxColors;
   if(rebuild){state.source=E.prepare(E.tone(state.raw.data,state.tone),state.raw.width,state.raw.height,false);state.levels=E.levels(state.source,state.mode,state.expanded?20000:10000)}
+  if(state.newSample){$('amount').value=E.initialAmount(state.levels);state.newSample=false}
+  if(state.restoreTotal){
+   $('amount').value=E.amountForTotal(state.levels,state.restoreTotal);
+   state.restoreTotal=null;
+  }
   const planData=planner.choose(access),{level,levels}=planData;state.allowed=levels;const min=levels[0].total,max=levels.at(-1).total;
   if(state.autoColor){$('colors').value=E.autoColors(state.source,level.total,access.colors);$('colorValue').textContent=$('colors').value}
   $('autoColors').textContent=state.autoColor?'自动配色 · 已开启':'恢复自动配色';$('autoColors').setAttribute('aria-pressed',String(state.autoColor));
-  const generated=E.generate(state.source,level,state.mode,+$('colors').value,planData.pal);correct.bind(generated,planData);planData.report(generated);sizeGuide.show(document.querySelector('.range-labels'),generated);
+  const generated=planData.current(level);correct.bind(generated,planData);planData.report(generated);sizeGuide.show(document.querySelector('.range-labels'),generated);
 
   state.pattern=generated;state.selected=null;$('clearColor').hidden=true;$('colorFocus').hidden=true;
   $('amount').disabled=false;$('empty').hidden=true;$('pattern').hidden=false;
   const p=state.pattern;$('total').textContent=p.total.toLocaleString();$('minCount').textContent=min.toLocaleString()+' 颗';$('maxCount').textContent=max.toLocaleString()+' 颗';$('difficulty').textContent=p.total<1000?'轻松入门':p.total<4000?'慢慢进阶':'耐心挑战';
   $('gridInfo').textContent=p.width+' × '+p.height+' 格 · '+p.colors.filter(c=>c.count).length+' 种颜色';$('previewBadge').textContent=state.view==='original'?'原始图片':state.view==='chart'?'每格一颗 · 色号图纸':'包边预览 · 已计入用量';
-  $('materialNote').textContent=(Membership.isPro()?'点击颜色单独定位，再点一次恢复。':'清单免费：可查看颜色、色号与数量。高级版可点击逐色定位。')+(state.matched?' '+state.brandMatch.name+' 色号':' 通用编号，待匹配品牌');
+  $('materialNote').textContent='点击颜色单独定位，再点一次恢复。'+(state.matched?' '+state.brandMatch.name+' 色号':' 通用编号，待匹配品牌');
   $('borderNote').textContent=p.borderCount?'已计入 '+p.borderCount+' 颗透明包边豆（色号待匹配）。效果为排豆示意。':'未添加包边。选择半包边或全包边，可对比当前作品效果。';
   $('plans').replaceChildren(...E.plans(levels,p.total).map(plan=>{
     const button=document.createElement('button');
     button.type='button';
     button.setAttribute('aria-pressed',String(plan.active));
-    button.textContent=plan.label+'\n'+plan.total+' 颗\n'+plan.grid;
-    button.onclick=()=>{$('amount').value=E.amountForTotal(state.levels,plan.total);schedule(false)};
+    const option=plan.total===p.total?p:planData.chart(levels.find(x=>x.total===plan.total));
+    const {work,colors}=Making.timing(option,StudioSession.speed());
+    const tr=StudioSession.tr;
+    button.textContent=tr(plan.label,BeadLocale.translate(plan.label))+'\n'+plan.total+tr(' 颗',' beads')+'\n'+tr(colors+' 色',colors+' colors')+'\n'+work+tr(' 分钟',' min');
+    button.title=plan.grid+' · '+BeadBoards.plan(option.width,option.height).count+tr(' 块板',' boards');
+    button.onclick=()=>{planner.free();$('amount').value=E.amountForTotal(state.levels,plan.total);schedule(false)};
     return button;
   }));
   updateBoards();swatches();time();reset();renderBorderPreviews();notify('');window.studioSaved?.(creditJob);showMaker(p);
@@ -62,7 +73,7 @@ async function build(rebuild){
 function schedule(rebuild){pendingRebuild=pendingRebuild||rebuild;if(debounce)return;debounce=setTimeout(()=>{debounce=null;const refresh=pendingRebuild;pendingRebuild=false;build(refresh)},80)}
 function swatches(){
  const p=state.pattern;$('swatches').replaceChildren();$('colorCount').textContent=p.colors.filter(c=>c.count).length+' 色';
- p.colors.filter(c=>c.count).sort((a,b)=>b.count-a.count).forEach(c=>{const b=document.createElement('button');b.className='swatch';b.dataset.code=c.code;b.setAttribute('aria-pressed','false');b.title=(c.transparent?'透明包边豆，色号待匹配':c.code)+' · '+c.count+' 颗';const chip=document.createElement('span');chip.className='swatch-color';chip.style.background=c.hex;chip.style.color=c.rgb[0]*.299+c.rgb[1]*.587+c.rgb[2]*.114>145?'#25382b':'#fff';chip.textContent=c.transparent?'透明':c.code;const count=document.createElement('span');count.className='swatch-count';count.textContent=c.count+' 颗';b.append(chip,count);b.classList.toggle('locked-swatch',!Membership.isPro());b.disabled=!Membership.isPro();b.setAttribute('aria-disabled',String(!Membership.isPro()));b.onclick=()=>{if(!Membership.isPro())return;state.selected=state.selected===c.code?null:c.code;if(state.view==='original')setView('chart');focusColor();draw()};$('swatches').append(b)});
+ p.colors.filter(c=>c.count).sort((a,b)=>b.count-a.count).forEach(c=>{const b=document.createElement('button');b.className='swatch';b.dataset.code=c.code;b.setAttribute('aria-pressed','false');b.title=(c.transparent?'透明包边豆，色号待匹配':c.code)+' · '+c.count+' 颗';const chip=document.createElement('span');chip.className='swatch-color';chip.style.background=c.hex;chip.style.color=c.rgb[0]*.299+c.rgb[1]*.587+c.rgb[2]*.114>145?'#25382b':'#fff';chip.textContent=c.transparent?'透明':c.code;const count=document.createElement('span');count.className='swatch-count';count.textContent=c.count+' 颗';b.append(chip,count);b.onclick=()=>{state.selected=state.selected===c.code?null:c.code;if(state.view==='original')setView('chart');focusColor();draw()};$('swatches').append(b)});
  focusColor();
 }
 function focusColor(){document.querySelectorAll('.swatch').forEach(b=>{b.classList.toggle('active',b.dataset.code===state.selected);b.setAttribute('aria-pressed',String(b.dataset.code===state.selected))});$('clearColor').hidden=!state.selected;$('colorFocus').hidden=!state.selected;$('colorFocus').textContent=!state.selected?'':state.selected==='EDGE'?'定位：透明包边豆':'定位：'+state.selected;}
@@ -92,13 +103,13 @@ async function loadImage(url,name,withAI=false){
   const c=document.createElement('canvas'),ratio=Math.min(1,1600/Math.max(image.width,image.height));c.width=Math.max(1,Math.round(image.width*ratio));c.height=Math.max(1,Math.round(image.height*ratio));c.getContext('2d').drawImage(image,0,0,c.width,c.height);
   const normalized=new Image();normalized.src=c.toDataURL('image/png');await normalized.decode();
   const styled=normalized;if(token!==imageTask)return;
-  const choice=(withAI||url.startsWith('blob:'))?await PhotoChoice.open(styled,{withAI,amount:state.pattern?+$('amount').value:16,mode:state.mode,cap:state.expanded?20000:10000,tone:state.tone,palette:BeadBrands.resolve($('brand').value).colors}):{image:styled};if(!choice)return;let accepted=choice.image;if(token!==imageTask)return;
+  const choice=(withAI||url.startsWith('blob:'))?await PhotoChoice.open(styled,{withAI,fitTime:planner.fitTime(),amount:state.pattern?+$('amount').value:16,mode:state.mode,cap:state.expanded?20000:10000,tone:state.tone,palette:BeadBrands.resolve($('brand').value).colors}):{image:styled};if(!choice)return;let accepted=choice.image;if(token!==imageTask)return;
   if(choice.cartoon){
    const ctx=c.getContext('2d');c.width=accepted.width;c.height=accepted.height;ctx.drawImage(accepted,0,0);
    const data=ctx.getImageData(0,0,c.width,c.height);data.data.set(E.cartoon(data.data,c.width,c.height));ctx.putImageData(data,0,0);
    accepted=new Image();accepted.src=c.toDataURL();await accepted.decode();
   }
-  correct.load();creditJob='chart-'+Date.now()+'-'+Math.random().toString(36).slice(2);creditPending=false;
+  correct.load();state.restoreTotal=null;state.newSample=url===sampleImage;planner.start();creditJob='chart-'+Date.now()+'-'+Math.random().toString(36).slice(2);creditPending=false;
   c.width=accepted.width;c.height=accepted.height;const ctx=c.getContext('2d');ctx.drawImage(accepted,0,0);state.raw=ctx.getImageData(0,0,c.width,c.height);state.image=styled;
   $('uploadTitle').textContent='已选择 · 点击更换';$('thumb').src=accepted.src;$('thumb').hidden=false;$('thumb').alt=name;$('amount').max=100;$('amount').value=choice.amount??16;state.autoColor=true;setView('chart');await build(true);
  }catch(e){if(token===imageTask)fileNotice(e.message||'图片读取失败，请重试。')}finally{if(url.startsWith('blob:'))URL.revokeObjectURL(url)}};
@@ -109,7 +120,7 @@ $('file').onchange=e=>{file(e.target.files[0]);e.target.value=''};$('dropzone').
 ['dragenter','dragover'].forEach(t=>$('dropzone').addEventListener(t,e=>{e.preventDefault();$('dropzone').classList.add('drag')}));$('dropzone').ondragleave=()=>$('dropzone').classList.remove('drag');$('dropzone').ondrop=e=>{e.preventDefault();$('dropzone').classList.remove('drag');file(e.dataTransfer.files[0])};
 // Inline the tiny bundled sample so file:// previews can safely read its pixels.
 const sampleImage='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABQklEQVR4nO3XvQ3CMBCG4WzEDNQsgMQc2YCGhpadaFgBNqCiDaKI5QT/5seXS95PuiqJ5XtMjFNVhBBCCCFK83mcG7uk51M8AADQBaivJ1PScyseu3kA1gzga1QM4LjfNb6aY7zFrbQ0gDhEO7nn7WBqCgDfeJsH6EcEwPXzdE14TIXGA2ApAPYkX5e6U/a13PKNtRoA30oDoBnAVfaHSg5ADA4A7QBDSwXA0NVNeRaAESdMAAAoBDBnqQZIOfMDoA1gyAdQTuP98QHQBNC8785qn/Vd/1UqgOuVKgoQWr1Qg7FK3QMAsOYBAAACAKH/9KkAQu85AFIAPpBSAC54ANYOENsYAdgygEjTpQFCJd0/ACUApHv8S+pBqL0Warh/z+I2OVcAiOzOqbt47j3SfZsAkLA7z1HSfZtsHoAQQgjRnS+13OubxwYxpgAAAABJRU5ErkJggg==';
-$('sample').onclick=()=>loadImage(sampleImage,'小猫示例');$('amount').oninput=()=>schedule(false);$('colors').oninput=()=>{state.autoColor=false;$('colorValue').textContent=$('colors').value;schedule(false)};$('brand').oninput=()=>{manualBrand=$('brand').value;matchBrand();schedule(false)};
+$('sample').onclick=()=>loadImage(sampleImage,'小猫示例');$('amount').oninput=()=>{planner.free();schedule(false)};$('colors').oninput=()=>{state.autoColor=false;$('colorValue').textContent=$('colors').value;schedule(false)};$('brand').oninput=()=>{manualBrand=$('brand').value;matchBrand();schedule(false)};
 $('moreBeads').onclick=()=>{if(!Membership.isPro())return Membership.open();state.expanded=!state.expanded;$('moreBeads').textContent=state.expanded?'更少':'更多豆';$('moreBeads').setAttribute('aria-expanded',String(state.expanded));$('maxCount').textContent=state.expanded?'≤ 20,000':'≤ 10,000';if(state.source){state.levels=E.levels(state.source,state.mode,state.expanded?20000:10000);$('amount').value=E.amountForTotal(state.levels,state.pattern?state.pattern.total:0);schedule(false)}};
 $('autoColors').onclick=()=>{state.autoColor=true;schedule(false);$('autoColors').textContent='自动配色 · 已开启'};
 let demoSource;
@@ -118,7 +129,7 @@ document.querySelectorAll('[data-border]').forEach(b=>b.onclick=()=>{if(b.datase
 document.querySelectorAll('[data-experience]').forEach(b=>b.onclick=()=>{state.experience=b.dataset.experience;document.querySelectorAll('[data-experience]').forEach(el=>el.classList.toggle('active',el===b));time();planner.pace()});document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>setView(b.dataset.view));$('clearColor').onclick=()=>{state.selected=null;focusColor();draw()};$('resetZoom').onclick=reset;$('zoomIn').onclick=()=>zoom(1.4);$('zoomOut').onclick=()=>zoom(1/1.4);window.addEventListener('resize',()=>{reset()});
 function info(html){$('infoContent').innerHTML=html;$('info').showModal()}
 $('help').onclick=()=>info('<h2>第一件作品，慢慢来。</h2><ol><li>上传轮廓清楚的图片，或先试试小猫示例。</li><li>在本机直接制图，也可以用自己的 AI 处理照片，回来导入结果。</li><li>拖动豆量滑轨，看精细度和时间一起变化。</li><li>选择“图纸”，每格都有编号，放大可看清；点击色块，逐色完成。</li><li>比较包边效果，轻点图纸进入全屏，开始拼豆。</li></ol><p>先从少量豆子开始。每完成一小块，都是进度。</p>');
-$('about').onclick=()=>info('<h2>关于配色与时间</h2><p>品牌选填。未匹配品牌时，C01 等是本图内部编号，不能用作商品色号。</p><p>MARD 221 使用 <a href="https://github.com/maxcleme/beadcolors" target="_blank" rel="noopener">maxcleme/beadcolors</a> 社区数据（MIT，2026-09-10 收录）。屏幕色值为近似参考，实物以店内色卡为准。透明包边豆暂未匹配商品色号。</p><p>新手按每分钟 5–10 颗、熟练按 10–18 颗估算，另加准备、换色、核对和熨烫时间。这些参数尚待实际使用校准。</p><p>半包边沿直边添加透明豆，全包边包含对角邻接位置；预览不模拟熨烫后的融化效果。</p>');$('closeInfo').onclick=()=>$('info').close();$('info').addEventListener('click',e=>{if(e.target===$('info'))$('info').close()});
+$('about').onclick=()=>info('<h2>关于配色与时间</h2><p>品牌选填。未匹配品牌时，C01 等是本图内部编号，不能用作商品色号。</p><p>MARD 221 使用 <a href="https://github.com/maxcleme/beadcolors" target="_blank" rel="noopener">maxcleme/beadcolors</a> 社区数据（MIT，2026-09-10 收录）。屏幕色值为近似参考，实物以店内色卡为准。透明包边豆暂未匹配商品色号。</p><p>'+StudioSession.note()+'</p><p>半包边沿直边添加透明豆，全包边包含对角邻接位置；预览不模拟熨烫后的融化效果。</p>');$('closeInfo').onclick=()=>$('info').close();$('info').addEventListener('click',e=>{if(e.target===$('info'))$('info').close()});
 const demo=new Image();demo.onload=()=>{const c=document.createElement('canvas');c.width=demo.width;c.height=demo.height;c.getContext('2d').drawImage(demo,0,0);demoSource=E.prepare(c.getContext('2d').getImageData(0,0,c.width,c.height).data,c.width,c.height,false);const p=E.generate(demoSource,{long:36},'none',8,null);const ctx=$('demoArt').getContext('2d');E.draw(ctx,p,360,360,{beads:true});renderBorderPreviews()};demo.src=sampleImage;
 
 function toggleFullscreen(){
@@ -136,7 +147,7 @@ function updateBoards(){
  const custom=$('boardCompatible').checked?{width:Number($('boardWidth').value),height:Number($('boardHeight').value)}:null;
  $('boardAdvice').textContent=BeadBoards.recommendation(state.pattern,custom);
  const holder=$('boardTicks');holder.replaceChildren();const rail=$('boardRail');rail.replaceChildren();
- BeadBoards.ticks(state.allowed||state.levels).forEach(t=>{const mark=document.createElement('i');mark.style.left=t.value+'%';rail.append(mark);const button=document.createElement('button');button.type='button';button.textContent=t.label;button.title=t.detail+'；从滑轨 '+t.value.toFixed(1)+'% 起';button.onclick=()=>{$('amount').value=Math.min(+$("amount").max,t.value*+$("amount").max/100+1e-7);schedule(false)};holder.append(button)});
+ BeadBoards.ticks(state.allowed||state.levels).forEach(t=>{const mark=document.createElement('i');mark.style.left=t.value+'%';rail.append(mark);const button=document.createElement('button');button.type='button';button.textContent=t.label;button.title=t.detail+'；从滑轨 '+t.value.toFixed(1)+'% 起';button.onclick=()=>{planner.free();$('amount').value=Math.min(+$("amount").max,t.value*+$("amount").max/100+1e-7);schedule(false)};holder.append(button)});
 }
 ['boardWidth','boardHeight','boardCompatible'].forEach(id=>$(id).addEventListener('change',updateBoards));
 
@@ -157,79 +168,228 @@ const planner=(()=>{
  const panel=document.createElement('div');panel.id='planner';
  document.querySelector('.count-row').before(panel);
  panel.innerHTML=`<div class="modes"></div>
- <div id="clockPlan"><label><span></span> <input type="number" id="minutes" min="1" max="10080" value="120"></label><div id="pace"></div></div>
+ <div id="clockPlan"></div>
  <div id="pegPlan"><label>52 × 52 <input type="number" id="boards" min="1" max="144" value="1"></label> <span></span></div>
- <div id="stash"><div class="stockActions"><button id="useColors"></button><button id="clearStock"></button></div><input type="search" id="findCode"><div id="stockList"></div><small></small></div>
+ <div id="stash" hidden></div>
  <div id="limitNote" role="status"></div>`;
  const tr=(a,b)=>document.documentElement.lang==='en'?b:a;
- let mode=0,brand='',stock={},palette=[],message='',lastLang='',maxed=false;
+ let mode=0,message='',lastLang='',maxed=false;
  const modes=panel.querySelector('.modes');
- for(let i=0;i<4;i++){const b=document.createElement('button');modes.append(b);b.onclick=()=>{mode=i;maxed=i===1||i===2;paint();schedule(false)}}
- for(const source of document.querySelectorAll('.time-box [data-experience]')){
-  const b=document.createElement('button');$('pace').append(b);b.onclick=()=>source.click();
+ // A session may start with a time limit or with an existing design.
+ const timeBox=document.querySelector('.time-box'),upload=document.querySelector('.upload-section');
+ const visit=document.createElement('section');
+ visit.id='visit';
+ visit.innerHTML=`<div class="visit-heading"><strong></strong><button class="pace-link"></button></div>
+   <div class="visit-chips"></div><div class="visit-inputs">
+   <label><span></span><input type="number" id="minutes" min="1" max="10080" value="120"></label>
+   <label><span></span><input type="number" id="reserve" min="0" max="10080" value="0"></label></div>
+   <small role="status" id="visitHelp"></small>`;
+ upload.prepend(visit);
+ const chips=visit.querySelector('.visit-chips'),fields=visit.querySelector('.visit-inputs');
+ const summary=document.createElement('div');summary.id='forecast';
+ summary.innerHTML=`<div class="forecast-top"><div><small></small><strong id="visitTime"></strong><div id="mix"></div></div><canvas width="240" height="240"></canvas></div>
+ <div id="budgetBar"><span></span></div><div id="balance" role="status"></div>
+ <div class="forecast-actions"><button id="fitVisit"></button><button id="restoreDetail"></button></div>`;
+ panel.after(summary);
+ const thumbnail=summary.querySelector('canvas');
+ thumbnail.tabIndex=0;thumbnail.setAttribute('role','button');
+ thumbnail.onclick=()=>{
+  const d=workSheet($('mix').textContent,tr);d.id='visitZoom';
+  const c=document.createElement('canvas');c.width=c.height=1100;
+  d.querySelector('section').append(c);E.draw(c.getContext('2d'),state.pattern,c.width,c.height,{});
+ };
+ thumbnail.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();thumbnail.click()}};
+ const reviewTime=document.createElement('div');reviewTime.id='reviewTime';
+ document.querySelector('.preview-heading').after(reviewTime);
+ const inventory=inventoryPanel($('stash'),reviewTime,tr);
+ const speedLink=visit.querySelector('button');
+ speedLink.onclick=()=>StudioSession.adjust();
+ const reference=document.createElement('button');reference.id='setPace';reference.onclick=speedLink.onclick;
+ timeBox.append(reference);
+ let compare=null,failed=false,enabled=false,resumeFit=false;
+ const en=()=>document.documentElement.lang==='en';
+ const fmt=n=>Making.timeLabel(n,en());
+ const limit=()=>Making.budget($('minutes').value,$('reserve').value);
+ const hours=[0,60,120,180,-1];
+ const phase=()=>!document.body.dataset.phase||document.body.dataset.phase==='0';
+ function visitText(){
+  visit.querySelector('strong').textContent=tr('有多少时间？','How much time do you have?');
+  speedLink.textContent=StudioSession.speedLabel()+' ›';
+  fields.hidden=!enabled;
+  [...chips.children].forEach((b,i)=>{
+   const h=hours[i];
+   b.textContent=h>0?fmt(h):h===0?tr('不限','No limit'):tr('自定','Custom');
+   b.setAttribute('aria-pressed',!enabled?h===0:h>0?h===+$('minutes').value:h<0&&!hours.slice(1,4).includes(+$('minutes').value));
+  });
+  fields.firstElementChild.firstElementChild.textContent=tr('店内总时长（分）','Visit (min)');
+  fields.lastElementChild.firstElementChild.textContent=tr('另预留（分）','Set aside (min)');
+  $('visitHelp').textContent=!enabled?tr('先看这张图要拼多久，再决定买几小时。','Check the estimate before choosing a session.'):
+    limit()===null?tr('请输入 1 至 10080 的整数分钟，预留需小于总时长。','Use 1–10,080 whole minutes. Set aside less than the visit.'):
+    tr('可用 '+limit()+' 分钟排豆及换色。取豆、休息和熨烫请另预留。',limit()+' min to place beads and change colors. Allow extra time for setup, breaks and ironing.');
+  $('visitHelp').classList.toggle('invalid',enabled&&limit()===null);
+  reference.textContent=tr('用上次的作品校准速度 ›','Set pace from a past pattern ›');
  }
+ function locate(){
+  const target=phase()?upload:$('clockPlan');
+  if(visit.parentNode!==target){
+   if(phase())upload.prepend(visit);else target.prepend(visit);
+  }
+  if(!phase()&&resumeFit){
+   resumeFit=false;
+   mode=enabled?1:0;
+   paint();schedule(false);
+  }
+  visitText();
+ }
+ function requestFit(){
+  failed=false;
+  maxed=enabled&&limit()!==null;
+  visitText();
+  if(phase())resumeFit=!!state.pattern;else if(state.raw)schedule(false);
+ }
+ for(const h of hours){
+  const b=document.createElement('button');chips.append(b);
+  b.onclick=()=>{
+   enabled=h!==0;
+   if(h>0)$('minutes').value=h;
+   if(!enabled&&mode===1){mode=0;paint()}
+   if(h<0){$('minutes').value='';requestFit();$('minutes').focus();$('minutes').select();return}
+   requestFit();
+  }
+ }
+ for(const el of [$('minutes'),$('reserve')])el.oninput=()=>{enabled=true;requestFit()};
+ new MutationObserver(locate).observe(document.body,{attributes:true,attributeFilter:['data-phase']});
+ function enter(i){
+  mode=i;failed=false;enabled=i===1;
+  maxed=i===1||i===2;
+  paint();schedule(false);
+ }
+ function start(){
+  inventory.reset();compare=null;failed=false;resumeFit=false;
+  if(enabled){mode=1;maxed=limit()!==null}
+  else if(mode===1)mode=0;
+  paint();
+ }
+ function free(){maxed=false;failed=false}
+ function forecast(){
+  const p=state.pattern;if(!p)return;
+  const timed=mode===1&&enabled&&limit()!==null;
+  const reserve=timed?+$('reserve').value:0;
+  const a=Making.timing(p,StudioSession.speed(),reserve);
+  const gap=timed?limit()-a.work:0;
+  const duration=fmt(a.visit);thumbnail.setAttribute('aria-label',tr('放大预览','Enlarge preview'));
+  const mix=tr(a.total.toLocaleString()+' 颗 · '+a.colors+' 色',a.total.toLocaleString()+' beads · '+a.colors+' colors');
+  const extra=tr('预留 '+fmt(reserve),fmt(reserve)+' set aside');
+  const estimate=tr('预计排豆及换色','Placement & color changes');
+  summary.querySelector('small').textContent=reserve?tr('预计在店时间','Estimated visit'):estimate;
+  $('visitTime').textContent=duration;
+  $('mix').textContent=mix+' · '+p.width+' × '+p.height;
+  const canvas=summary.querySelector('canvas');
+  E.draw(canvas.getContext('2d'),p,240,240,{});
+  $('budgetBar').hidden=!timed;
+  summary.classList.toggle('over',gap<0);
+  $('budgetBar').firstChild.style.width=timed?Math.min(100,a.visit*100/+$('minutes').value)+'%':'0';
+  const diff=gap<0?tr('超出 ','Over by ')+fmt(-gap):gap?tr('还剩 ','Spare time ')+fmt(gap):tr('刚好用完，建议留点余量','No spare time. Allow a little extra.');
+  const sub=reserve?fmt(a.work)+' + '+extra+' · ':'';
+  $('balance').textContent=timed?sub+diff:tr('不含取豆、休息和熨烫。','Excludes setup, breaks and ironing.');
+  if(timed&&failed)$('balance').textContent=tr('连最小图纸也放不下。已保留当前精细度，请增加时间。','Even the smallest pattern needs longer. Detail unchanged.');
+  $('fitVisit').hidden=!timed||failed;
+  $('fitVisit').textContent=tr('按时间匹配精细度','Fit detail to time');
+  $('restoreDetail').hidden=!compare||compare.total===a.total;
+  if(compare)$('restoreDetail').textContent=tr('换回 ','Restore ')+compare.total+tr(' 颗',' beads')+'\n'+fmt(Making.minutes(compare.total,compare.colors,StudioSession.speed()));
+  summary.querySelector('.forecast-actions').hidden=$('fitVisit').hidden&&$('restoreDetail').hidden;
+  reviewTime.textContent=mix+' · '+(reserve?tr('预计在店 ','Visit '):tr('预计排豆及换色 ','Placement & changes '))+duration+(timed?' · '+diff:'');
+  reviewTime.classList.toggle('over',gap<0);
+  adjust.firstChild.setAttribute('aria-label',tr('降低一档精细度','One level less detail'));
+  adjust.lastChild.setAttribute('aria-label',tr('提高一档精细度','One level more detail'));
+  adjust.firstChild.disabled=p.total===state.allowed[0].total;
+  adjust.lastChild.disabled=p.total===state.allowed.at(-1).total;
+  const amount=$('amount');
+  amount.style.setProperty('--fill',(+amount.value/Math.max(1,+amount.max)*100)+'%');
+  $('amount').setAttribute('aria-valuetext',mix+' · '+fmt(a.work));
+  visitText();
+ }
+ $('fitVisit').onclick=requestFit;
+ const controls=document.querySelector('.budget-control');
+ summary.after(controls,$('amount'),$('plans'));
+ const adjust=document.createElement('div');adjust.className='detail-step';
+ $('amount').before(adjust);
+ for(const dir of [-1,1]){
+  const btn=document.createElement('button');btn.textContent=dir===1?'＋':'−';
+  btn.onclick=()=>{
+   const i=state.allowed.findIndex(l=>l.total===state.pattern.total);
+   const next=state.allowed[i+dir];if(!next)return;
+   $('amount').value=E.amountForTotal(state.levels,next.total);
+   free();schedule(false);
+  };
+  adjust.append(btn);
+ }
+ adjust.firstChild.after($('amount'));
+ const higher=document.querySelector('.range-labels');
+ adjust.after(higher);
+ $('restoreDetail').onclick=()=>{if(!compare)return;free();$('amount').max=100;$('amount').value=E.amountForTotal(state.levels,compare.total);compare=null;mode=0;enabled=false;paint();schedule(false)};
+ locate();
+ for(let i=0;i<4;i++){const b=document.createElement('button');modes.append(b);b.onclick=()=>enter(i)}
  function paint(){
   lastLang=document.documentElement.lang;
   [...modes.children].forEach((b,i)=>{b.textContent=tr(['按豆量','按时间','按拼板','按库存'][i],['Beads','Time','Boards','Stock'][i]);b.setAttribute('aria-pressed',i===mode)});
   ['clockPlan','pegPlan','stash'].forEach((id,i)=>$(id).hidden=mode!==i+1);
-  panel.querySelector('#clockPlan span').textContent=tr('可用时间（分钟）','Minutes available');
+  visitText();
   panel.querySelector('#pegPlan span').textContent=tr('块 · 自动安排横纵布局','boards · auto layout');
-  [...$('pace').children].forEach((b,i)=>{b.textContent=i?tr('熟练','Skilled'):tr('新手','Beginner');b.setAttribute('aria-pressed',state.experience===(i?'expert':'beginner'))});
-  $('useColors').textContent=tr('选中图纸用色','Select chart colors');$('clearStock').textContent=tr('清空','Clear');
-  $('findCode').placeholder=tr('搜索色号，如 A1','Search codes, e.g. A1');
-  panel.querySelector('#stash small').textContent=tr('勾选已有颜色，数量留空表示不限。透明包边豆另计。','Select owned colors. Blank counts are unlimited. Clear edges are separate.');
+
   $('limitNote').textContent=message;
  }
- function save(){try{localStorage.setItem('beads-stock:'+brand,JSON.stringify(stock))}catch{}schedule(false)}
- function list(){
-  const f=$('findCode').value.trim().toUpperCase();
-  $('stockList').replaceChildren();
-  for(const c of palette.filter(c=>c.code.toUpperCase().includes(f))){
-   const row=document.createElement('div'),label=document.createElement('label'),check=document.createElement('input'),dot=document.createElement('i'),num=document.createElement('input');
-   check.type='checkbox';check.checked=Object.hasOwn(stock,c.code);dot.style.background=c.hex;
-   label.append(check,dot,c.code);num.type='number';num.min=0;num.placeholder='∞';num.value=stock[c.code]??'';num.disabled=!check.checked;num.setAttribute('aria-label',c.code+' ×');
-   check.onchange=()=>{num.disabled=!check.checked;if(check.checked)stock[c.code]=num.value;else delete stock[c.code];save()};
-   num.oninput=()=>{stock[c.code]=num.value===''?'':Math.max(0,Math.floor(+num.value));save()};
-   row.append(label,num);$('stockList').append(row);
-  }
- }
- $('findCode').oninput=list;
- $('clearStock').onclick=()=>{stock={};list();save()};
- $('useColors').onclick=()=>{for(const c of state.pattern?.colors||[])if(c.count&&!c.transparent)stock[c.code]??='';list();save()};
- for(const id of ['minutes','boards']){
+ for(const id of ['boards']){
   $(id).oninput=()=>{maxed=true;schedule(false)};
   $(id).onchange=()=>{$(id).value=number(id);maxed=true;schedule(false)};
  }
  function number(id){return Math.min(+$(id).max,Math.max(1,Math.floor(+$(id).value)))}
  function choose(access){
-  palette=state.brandMatch.colors||[];
-  const key=state.brandMatch.name+'-'+palette.length;
-  if(brand!==key){brand=key;try{stock=JSON.parse(localStorage.getItem('beads-stock:'+key))||{}}catch{stock={}}$('findCode').value='';list()}
-  let pal=state.brandMatch.colors||null,levels=state.levels;
-  const selected=palette.filter(c=>Object.hasOwn(stock,c.code)&&stock[c.code]!==0);
-  if(mode===3&&selected.length)pal=selected;
+  const pal=state.brandMatch.colors||null;
+  let levels=state.levels;
   const budget=l=>state.autoColor?E.autoColors(state.source,l.total,access.colors):+$('colors').value;
-  if(mode===1)levels=levels.filter(l=>E.estimate(l.total,Math.min(budget(l),pal?.length||Infinity)+(state.mode==='none'?0:1),state.experience).high<=number('minutes'));
+  const cache=new Map();
+  const make=l=>{
+   if(!cache.has(l)){
+    const p=E.generate(state.source,l,state.mode,budget(l),pal);
+    cache.set(l,p);
+   }
+   return cache.get(l);
+  };
+  const chart=l=>{const p=make(l);correct.apply(p,{pal});return p};
+  if(compare){
+   const original=levels.find(l=>l.total===compare.total);
+   compare=original?Making.timing(chart(original)):null;
+  }
   if(mode===2)levels=levels.filter(l=>BeadBoards.plan(l.width,l.height).count<=number('boards'));
   const fits=levels.length>0;
   if(!fits)levels=[state.levels[0]];
   const cap=levels.at(-1),slider=$('amount');
   slider.max=levels===state.levels?100:E.amountForTotal(state.levels,cap.total);
-  if(maxed)slider.value=slider.max;maxed=false;
-  const level=E.levelAt(state.levels,slider.value);
-  return {level,pal,levels,report(p){
-   message='';
-   if(mode===1||mode===2)message=fits?tr('建议上限 '+cap.total+' 颗，可继续下调。','Up to '+cap.total+' beads. Slide to reduce.'):tr('最小图纸仍超出限制，当前仅预览。请增加预算。','Even the smallest preview exceeds the limit. Increase the budget.');
-   if(mode===1)message+=tr(' 按预估耗时上限保守计算，实际因人而异。',' Based on the upper estimate. Actual time varies.');
-   if(mode===3){
-    const gaps=p.colors.filter(c=>!c.transparent&&stock[c.code]!==''&&c.count>stock[c.code]).map(c=>c.code+' × '+(c.count-stock[c.code]));
-    message=!selected.length?tr('未选可用色，暂按完整色卡预览。','No usable colors selected. Preview uses the full palette.'):tr('可用 '+selected.length+' 色','Available colors: '+selected.length)+(gaps.length?tr(' · 还缺 ',' · Short by ')+gaps.join('、'):tr(' · 已填数量够用',' · Entered counts suffice'));
-    if(p.borderCount)message+=tr(' · 另需透明豆 ',' · Clear beads needed: ')+p.borderCount;
+  let level=E.levelAt(state.levels,slider.value);
+  if(mode===1&&maxed&&limit()!==null){
+   const before=level;
+   const match=Making.fit(levels,StudioSession.speed(),limit(),chart);
+   failed=!match;
+   if(match){
+    level=match.level;
+    if(!compare&&before!==level)compare=Making.timing(chart(before));
+    slider.value=E.amountForTotal(state.levels,level.total);
    }
+  }else if(maxed&&mode===2){
+   slider.value=slider.max;level=cap;
+  }
+  maxed=false;
+  return {level,pal,levels,chart,current(l){return E.generate(state.source,l,state.mode,budget(l),pal)},report(p){
+   message='';
+   if(mode===2)message=fits?tr('建议上限 '+cap.total+' 颗，可继续下调。','Up to '+cap.total+' beads. Slide to reduce.'):tr('最小图纸仍超出限制，当前仅预览。请增加预算。','Even the smallest preview exceeds the limit. Increase the budget.');
+   inventory.sync(p,state.brandMatch,mode===3);
    paint();
   }};
  }
  window.addEventListener('resize',()=>{if(lastLang!==document.documentElement.lang){paint();if(state.raw)schedule(false)}});
  paint();
- return {choose,pace(){if(mode===1){maxed=true;schedule(false)}},snapshot(){return {mode,minutes:number('minutes'),boards:number('boards'),}},restore(v){mode=v?.mode||0;$('minutes').value=v?.minutes||120;$('boards').value=v?.boards||1;$('amount').max=100;maxed=false;paint()}};
+ return {choose,start,free,forecast,locate,fitTime:()=>enabled&&limit()!==null,pace(){failed=false;visitText();if(state.pattern){forecast();if(document.body.dataset.phase==='1')schedule(false)}},
+ snapshot(){return {stockVersion:1,mode,minutes:number('minutes'),reserve:limit()===null?0:+$('reserve').value,boards:number('boards'),compare}},
+ restore(v){inventory.reset();resumeFit=false;mode=v?.mode||0;enabled=mode===1;compare=v?.compare||null;failed=false;$('reserve').value=v?.reserve||0;$('minutes').value=v?.minutes||120;$('boards').value=v?.boards||1;$('amount').max=100;maxed=false;paint()}};
 })();
