@@ -1,7 +1,7 @@
 // Count occupied cells in a flat, axis-aligned chart. Do not infer a grid from a photo.
 (function(root){
 'use strict';
-function gridLines(edges,span){
+function gridLines(edges,span,minPitch=9){
  const lines=[];
  // A thin rule produces two adjacent intensity changes. Collapse them to one line.
  for(let i=1;i<edges.length;i++){
@@ -18,7 +18,7 @@ function gridLines(edges,span){
   const start=lines[first].at;
   for(let next=first+1;next<lines.length-5;next++){
    let pitch=lines[next].at-start;
-   if(pitch<9)continue;
+   if(pitch<minPitch)continue;
    if(pitch>96)break;
    let score=lines[first].strength+lines[next].strength,idx=next+1;
    for(let n=2;idx<lines.length;n++){
@@ -65,6 +65,7 @@ function countChart({width:w,height:h,data}){
  }
  return count?{count,cols:a.n,rows:b.n}:null;
 }
+countChart.gridLines=gridLines;
 if(typeof module!=='undefined'&&module.exports)module.exports=countChart;
 else root.countChart=countChart;
 })(typeof globalThis==='undefined'?this:globalThis);

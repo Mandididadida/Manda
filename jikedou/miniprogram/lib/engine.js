@@ -108,6 +108,21 @@ function levels(source,mode,cap=LIMIT){
   if(long%2){extra.push(candidate);continue}
   if(g.total>last&&g.total>0){result.push(candidate);last=g.total}
  }
+ // Always offer the imported chart's exact grid, even below 12 or between aliasing steps.
+ if(source.chartGrid){
+  const long=Math.max(source.width,source.height);
+  const g=outline(sample(source,long,false,true),mode);
+  if(g.total>0&&g.total<=cap){
+   const native={long,total:g.total,width:g.w,height:g.h};
+   const candidates=result.concat(extra).sort((a,b)=>a.long-b.long);
+   const smaller=[],larger=[];
+   for(const l of candidates){
+    if(l.long<long&&l.total<g.total&&l.total>(smaller.at(-1)?.total||0))smaller.push(l);
+    if(l.long>long&&l.total>(larger.at(-1)?.total||g.total))larger.push(l);
+   }
+   return [...smaller,native,...larger];
+  }
+ }
  if(!result.length)throw new Error('无法生成有效图纸，请换一张图片。');
  // Keep every legacy grid. Insert odd widths only when they preserve the ordering.
  const fine=[];let j=0;
@@ -123,6 +138,7 @@ function levels(source,mode,cap=LIMIT){
 }
 // Image-aware automatic color budget; transparent border beads are separate.
 function autoColors(source,total,maxColors=36){
+ if(source.chartGrid)return maxColors;
  if(source.colorComplexity===undefined){
   const bins=new Map();let n=0;
   for(let i=0;i<source.mask.length;i+=Math.max(1,Math.floor(source.mask.length/16000))){
@@ -268,9 +284,14 @@ function draw(ctx,p,width,height,options){
   const index=p.cells[i],x=ox+(i%p.width)*s,y=oy+Math.floor(i/p.width)*s;
   if(index<0||x+s<0||y+s<0||x>width||y>height)continue;const c=p.colors[index],muted=o.selected&&c.code!==o.selected;
   if(focus){focusCell(ctx,x,y,s,!muted,o.marks&&o.marks.has(i));continue}
-  ctx.fillStyle=muted?'#d8d7d3':c.hex;
+  ctx.fillStyle=muted?(o.finder?'#d1d9d3':'#d8d7d3'):c.hex;
   if(o.beads){ctx.beginPath();ctx.arc(x+s/2,y+s/2,s*.45,0,Math.PI*2);ctx.fill();ctx.fillStyle=muted?'#efeeeb':'#fcfbf7';ctx.beginPath();ctx.arc(x+s/2,y+s/2,s*.13,0,Math.PI*2);ctx.fill()}
   else{ctx.fillRect(Math.round(x),Math.round(y),Math.round(x+s)-Math.round(x),Math.round(y+s)-Math.round(y));if(c.transparent){ctx.strokeStyle='#819994';ctx.lineWidth=Math.max(.5,s*.04);ctx.strokeRect(x+s*.2,y+s*.2,s*.6,s*.6)}}
+  if(o.finder&&s>=4){
+   ctx.strokeStyle=muted||!o.selected?'rgba(255,255,255,.53)':'#164536';
+   ctx.lineWidth=o.selected&&!muted?Math.min(s*.09,1.6):.7;
+   ctx.strokeRect(x+.3,y+.3,s-.6,s-.6);
+  }
   if(o.labels&&(!o.adaptive||s>=o.adaptive)){ctx.fillStyle=muted?'#777':((c.rgb[0]*.299+c.rgb[1]*.587+c.rgb[2]*.114)>145?'#242722':'#fff');ctx.font=Math.min(28,s*.34)+'px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(c.transparent?((o.en||typeof document!=='undefined'&&document.documentElement.lang==='en')?'CLR':'透'):c.code,x+s/2,y+s/2)}
  }
  if(o.labels&&(!o.adaptive||s>=o.adaptive)){

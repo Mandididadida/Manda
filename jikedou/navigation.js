@@ -53,13 +53,14 @@ new MutationObserver(syncNav).observe(document.body,{attributes:true,attributeFi
  const phases=document.querySelectorAll('#flow button');
  if(!i)return phases[0].click();
  if(!state.pattern){
-  if(i===1){$('visit').scrollIntoView({block:'center'});$('visit').querySelector('button').focus({preventScroll:true});return}
-  const notice=document.createElement('p');notice.setAttribute('role','status');
-  notice.textContent='先选一张照片，或打开已存图纸。';
-  document.querySelector('.upload-section').prepend(notice);setTimeout(()=>notice.remove(),3500);
-  document.querySelector('.upload-section').scrollIntoView({block:'center'});return;
+  if(i===1){$('fromPhoto').click();$('visit').scrollIntoView({block:'center'});$('visit').querySelector('button').focus({preventScroll:true});return}
+  // Nothing to resume. Show chart import and saved patterns together.
+  $('fromGrid').click();
+  $('fromGrid').focus({preventScroll:true});
+  $('dropzone').scrollIntoView({block:'center'});return;
  }
  if(i===1){phases[1].click();return}
+ if(state.chartGrid)return ColorFinder.open(state.selected);
  if(+document.body.dataset.phase===2)return phases[3].click();
  if(+document.body.dataset.phase===0)phases[1].click();
  phases[2].click();
@@ -108,7 +109,7 @@ window.studioSaved=id=>{
  document.querySelector('.stock-migration')?.remove();
  const p=state.pattern,c=document.createElement('canvas');c.width=c.height=240;
  E.draw(c.getContext('2d'),p,240,240,{labels:false,zoom:1,panX:0,panY:0});
- const row={id,corrections:correct.history(),planning:planner.snapshot(),name:rows.find(r=>r.id===id)?.name||'',done:rows.find(r=>r.id===id)?.done||false,date:Date.now(),preview:c.toDataURL(),size:p.width+' × '+p.height,total:p.total,photo:state.image.src,source:$('thumb').src,amount:$('amount').value,colors:$('colors').value,brand:$('brand').value,manualBrand:!$('brand').hidden};
+ const row={id,chartGrid:!!state.chartGrid,corrections:correct.history(),planning:planner.snapshot(),name:rows.find(r=>r.id===id)?.name||'',done:rows.find(r=>r.id===id)?.done||false,date:Date.now(),preview:c.toDataURL(),size:p.width+' × '+p.height,total:p.total,photo:state.image.src,source:$('thumb').src,amount:$('amount').value,colors:$('colors').value,brand:$('brand').value,manualBrand:!$('brand').hidden};
  for(const k of ['tone','mode','experience','expanded','autoColor'])row[k]=state[k];
  const first=!document.body.classList.contains('editing');
  document.body.classList.add('editing');requestAnimationFrame(()=>{draw();if(first&&!tab&&innerWidth<900)$('planner').scrollIntoView({block:'start'})});
@@ -126,7 +127,7 @@ async function restore(row){
  await Promise.all([image.decode(),source.decode()]);
  const c=document.createElement('canvas');c.width=source.width;c.height=source.height;
  const ctx=c.getContext('2d');ctx.drawImage(source,0,0);state.raw=ctx.getImageData(0,0,c.width,c.height);
- correct.load(row.corrections);creditJob=row.id;state.image=image;
+ state.chartGrid=!!row.chartGrid;ChartCrop.forget();correct.load(row.corrections);creditJob=row.id;state.image=image;
  for(const k of ['tone','mode','experience','expanded','autoColor'])state[k]=row[k];
  state.restoreTotal=row.total;planner.restore(row.planning);for(const k of ['amount','colors'])$(k).value=row[k];
  setBrand(row.brand,row.manualBrand);
@@ -137,7 +138,7 @@ async function restore(row){
  show(0);setView('chart');readingId=row.id;
  try{await build(true)}finally{readingId=null}
  if(creditJob===row.id&&state.pattern){
-  window.reviewSaved();
+  if(state.chartGrid)ColorFinder.open();else window.reviewSaved();
   if(legacy)oldStockNote();
  }
 }

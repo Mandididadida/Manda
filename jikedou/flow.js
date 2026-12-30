@@ -26,7 +26,7 @@
   }
   active=i;
   resume.hidden=i!==0||!state.pattern;
-  resume.textContent=en()?'Continue with this photo →':'继续使用这张图 →';
+  resume.textContent=en()?'Continue with this image →':'继续使用这张图 →';
   document.body.dataset.phase=i;
   if(state.pattern)requestAnimationFrame(draw);
   $('stage').inert=i<2;
@@ -37,12 +37,17 @@
    b.classList.toggle('past',n<i);
    if(n===i)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');
    b.firstChild.textContent=n<i?'✓':'0'+(n+1);
-   b.lastChild.textContent=(en()?['Photo','Plan','Review','Make']:['选图','规划用量','检查图纸','开始制作'])[n];
+   b.lastChild.textContent=(en()?['Image','Plan','Review','Make']:['选图','规划用量','检查图纸','开始制作'])[n];
   });
  }
+ window.showChartReview=()=>{
+  if(active===0)render(1);
+  render(2);
+  document.querySelector('.preview-heading').scrollIntoView({block:'start'});
+ };
  const save=window.studioSaved;
  window.studioSaved=id=>{save(id);if(job!==id){
-   job=id;render(1);
+   job=id;render(1);if(state.chartGrid)render(2);
    requestAnimationFrame(()=>{if(active===1&&!rail.closest('[hidden]'))document.querySelector('#planner').scrollIntoView({block:'start'})});
   }else render()};
  new MutationObserver(()=>render()).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
@@ -54,8 +59,8 @@
  };
  new MutationObserver(()=>{
   for(const d of document.querySelectorAll('dialog[open]')){
-   if(d.querySelector('#made')){if(active!==3)render(3);stepTitle(d,4);}
-   else if(d.id==='correction')stepTitle(d,3);
+   if(d.querySelector('#made')){if(active!==3)render(3);if(!state.chartGrid)stepTitle(d,4);}
+   else if(d.id==='correction'&&!state.chartGrid)stepTitle(d,3);
    else if(d.querySelector('#mask,#prepTitle'))stepTitle(d,1);
   }
  }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['open']});

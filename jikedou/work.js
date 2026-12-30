@@ -44,7 +44,7 @@ function localCutout(img,t,accept){
  q('section').innerHTML=`
  <div class="mask-frame"><canvas class="ghost" aria-hidden="true"></canvas><canvas id="mask"></canvas></div><small role="status"></small>
  <div class="line"><button id="keep" aria-pressed="false">${t('＋ 恢复','Restore')}</button><button id="erase" aria-pressed="true">${t('－ 擦除','Erase')}</button><button id="undo">${t('撤销','Undo')}</button><button id="resetMask">${t('重置','Reset')}</button></div>
- <div class="line"><label>${t('笔刷','Brush')} <input type="range" min="1" max="22" value="6"></label><button id="applyMask" class="go">${t('使用主体','Use cutout')}</button></div><label><input type="checkbox" id="cleanSpecks" checked> ${t("忽略远离主体的微小杂点","Ignore tiny stray specks")}</label>`;
+ <div class="line"><label>${t('笔刷','Brush')} <input type="range" min="0.25" step="0.25" max="22" value="3"></label><button id="applyMask" class="go">${t('使用主体','Use cutout')}</button></div><label><input type="checkbox" id="cleanSpecks" checked> ${t("忽略远离主体的微小杂点","Ignore tiny stray specks")}</label>`;
  const canvas=q('#mask'),ctx=canvas.getContext('2d'),w=canvas.width=img.width,h=canvas.height=img.height;
  // The grey reference is outside the canvas so exported pixels stay transparent.
  const frame=q('.mask-frame');

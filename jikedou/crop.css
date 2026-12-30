@@ -1,0 +1,127 @@
+.intro > div[hidden],#cropper [hidden],.upload-section [hidden],.photo-tips[hidden]{display:none!important}
+.import-modes{display:flex;gap:4px;padding:4px;border-radius:14px;background:#e9eee4}
+.import-modes button,#cropper .import-modes button{flex:1;min-height:42px;font-weight:600;font-size:14px;border:0;background:transparent;color:#406052;padding:6px 3px;border-radius:11px}
+.import-modes button[aria-pressed=true],#cropper .import-modes button[aria-pressed=true]{background:#fffefa;color:#123e32;box-shadow:0 1px 4px #183c3021}
+.upload-section .import-hint{font-size:13px;line-height:1.5;margin:10px 0 13px;color:#476355}
+#chartSample,#cropAgain,#reframe,#nativeGrid{font-size:13px;min-height:42px;color:#175342;font-weight:600}
+#nativeGrid{width:100%;margin-bottom:6px;background:#e8eee4;border-radius:10px}
+#reframe{padding:0 4px;margin-bottom:4px}
+body:has(#cropper[open]){overflow:hidden}
+#cropper{background:#fffefa;color:#163e33;width:min(952px,96vw);max-width:100%;height:fit-content;max-height:96vh;max-height:96dvh;overscroll-behavior:contain;margin:auto;border:1px solid #d1dcd0;padding:0;border-radius:23px;line-height:1.45;box-shadow:0 16px 80px #132f252b;overflow:auto}
+#cropper::backdrop{background:#132d26a6;backdrop-filter:blur(6px)}
+#cropper .cr-head,#cropper .cr-actions,#cropper .cr-tools{display:flex;gap:8px;align-items:center;justify-content:space-between}
+#cropper .cr-head{padding:18px 22px 14px}
+#cropper .cr-head small{display:block;color:#526f62;font-size:12px;letter-spacing:.04em}
+#cropper h2{margin:1px 0 0;font-weight:650;letter-spacing:0;font-size:22px;color:#143e32;line-height:1.35;outline:0}
+#cropper .cr-layout{display:grid;grid-template-columns:minmax(0,1fr) 292px;gap:22px;padding:0 22px 12px}
+#cropper .cr-side,#cropper .cr-left{min-width:0}
+#crBoard{overflow:hidden;border-radius:15px;background:#ebeee6;background-image:radial-gradient(#cdd8cd 1px,transparent 1px);background-size:14px 14px;border:1px solid #d4ddd1}
+#crCanvas{width:100%;height:clamp(300px,56vh,610px);height:clamp(300px,56dvh,610px);display:block;touch-action:none;user-select:none;-webkit-touch-callout:none;max-width:100%}
+#cropper button,#cropper select,#cropper input[type=number]{border:1px solid #cddbcc;color:#163f31;background:#fffefa;border-radius:10px;font:inherit;font-weight:550;font-size:14px;min-width:0;min-height:44px;padding:6px;line-height:1.25;letter-spacing:normal}
+#cropper .cr-head button{min-width:44px;font-size:22px;border-radius:50%;border:0;background:#edf2e9}
+#cropper button[aria-pressed=true],#cropper #crNext{background:#164735;color:#fff;border-color:#164735}
+#cropper .cr-tools{gap:4px;margin-top:6px}
+#cropper .cr-tools strong{flex:1;font-size:14px;line-height:1.2;font-variant-numeric:tabular-nums}
+#cropper .cr-tools button{min-width:40px;min-height:41px;font-size:13px;border:0;background:#edf2e9}
+#cropper .cr-tools #crPan[aria-pressed=true]{background:#174637}
+#cropper #crFit{min-width:54px}
+#cropper #crPlus,#cropper #crMinus{font-size:19px}
+#cropper p{font-size:14px;line-height:1.55;color:#3f5d50;margin:12px 0}
+#cropper .cr-pair,#cropper .cr-fine{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+#cropper .cr-fine{grid-template-columns:1.3fr 1fr 1fr}
+#cropper label{display:flex;align-items:center;gap:6px;font-size:14px;min-height:42px}
+#cropper .cr-dims label{white-space:nowrap}
+#cropper input[type=number]{flex:1;min-width:0;width:50%;font-size:16px;font-weight:500}
+#cropper select{font-size:16px}
+#cropper input[type=checkbox]{width:19px;height:19px;accent-color:#174637;margin:0}
+#cropper #crMatch{background:#e4efdf;border-color:#d4e2d1}
+#cropper #crNote{display:block;min-height:20px;font-size:13px;line-height:1.45;color:#547061}
+#crSummary{font-weight:650;font-size:18px;line-height:1.4}
+#cropper .cr-actions{position:sticky;bottom:0;border-top:1px solid #dde5da;padding:13px 22px;background:#fffefa;z-index:1}
+#cropper .cr-actions button{font-size:15px;min-height:48px;padding-inline:15px}
+#cropper #crNext{flex:1;max-width:292px}
+@media(max-width:740px){
+ #cropper{width:min(100%,520px);max-height:100vh;max-height:100dvh;border-radius:18px}
+ #cropper .cr-head{padding:11px 15px 9px}
+ #cropper h2{font-size:19px}
+ #cropper .cr-layout{display:block;padding:0 14px 8px}
+ #crCanvas{height:clamp(202px,calc(100vh - 480px),440px);height:clamp(202px,calc(100dvh - 480px),440px)}
+ #cropper:has(#crOptions[hidden]) #crCanvas,#cropper:has(#crSelect[hidden]) #crCanvas{height:clamp(252px,calc(100dvh - 422px),475px)}
+ #cropper .cr-tools strong{font-size:13px}
+ #cropper .cr-tools{margin:4px 0 8px}
+ #cropper p{margin:7px 0;font-size:13px;line-height:1.45}
+ #cropper .cr-pair,#cropper .cr-fine{margin:6px 0}
+ #cropper .cr-actions{padding:10px 14px max(10px,env(safe-area-inset-bottom))}
+ #cropper .cr-actions button{font-size:14px;padding-inline:10px}
+ #cropper .cr-tools button{min-width:38px;padding-inline:6px}
+ #crSummary{font-size:16px}
+}
+@media(max-width:360px){
+ #cropper .cr-tools strong{font-size:12px}
+ #cropper .cr-tools button{min-width:34px}
+ #cropper .cr-layout{padding-inline:10px}
+ #cropper .cr-head{padding-inline:10px}
+
+ .import-modes button{font-size:13px}
+}
+body.recognizing[data-phase="0"] :is(#visit,#flow),#findByCode[hidden],body:not([data-phase="2"]) #findByCode{display:none!important}
+#findByCode{width:100%;padding:12px;color:#fff;background:#184637;border-radius:12px;font-weight:600}
+body:has(#finder[open]){overflow:hidden}
+#finder{width:min(890px,97vw);max-width:none;max-height:97dvh;height:fit-content;padding:0;background:#fffef9;color:#163d31;border:0;border-radius:22px;line-height:1.4;overscroll-behavior:contain}
+#finder::backdrop{background:#133329aa;backdrop-filter:blur(6px)}
+#finder .find-head,#finder .find-row,#finder .find-bottom,#finder .find-tools,#finder .find-note{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#finder .find-head{padding:16px 20px 12px}
+#finder .find-head small{font:550 12px/1.3 system-ui;color:#537063;letter-spacing:.04em}
+#finder h2{font-size:23px;letter-spacing:0;margin:3px 0 0;outline:0}
+#finder button{font-size:14px;color:#194334;min-height:42px;padding:6px 10px;border-radius:11px;background:#eef2e9;font-weight:550}
+#finder #findClose{min-width:42px;border-radius:50%;font-size:21px}
+#finder .find-layout{padding:0 20px 12px;display:grid;grid-template-columns:1.3fr 1fr;gap:20px}
+#finder .find-side,#finder .find-preview{min-width:0}
+#findScroll{width:100%;height:min(56dvh,540px);border:1px solid #cdd9cd;border-radius:14px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#findCanvas{display:block;max-width:none;cursor:pointer;touch-action:pan-x pan-y pinch-zoom}
+#finder .find-tools{margin:4px 0;gap:4px}
+#finder .find-tools strong{flex:1;font-size:14px;font-weight:550}
+#finder .find-tools button{min-width:39px;font-size:14px;padding:4px}
+#finder .find-tools #findFit{min-width:52px;font-size:12px}
+#finder .find-row{border-top:1px solid #d6e0d4;margin:0 0 6px;padding-top:4px}
+#findStatus{font-size:17px;font-weight:650}
+#finder #findAll,#finder #findCorrect{background:transparent;flex:none;color:#29604d;text-decoration:underline;text-underline-offset:4px;padding-inline:4px;font-size:13px}
+#findColors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;max-height:39dvh;overflow:auto;overscroll-behavior:contain;padding:3px}
+#finder #findColors button{display:flex;align-items:center;gap:5px;padding:6px 8px;border:1px solid #d7e0d5;background:#fffefa;line-height:1.15;font-weight:650;font-size:14px;justify-content:flex-start;min-width:0;flex-wrap:wrap}
+#finder #findColors i{display:block;border-radius:5px;width:18px;height:18px;border:1px solid #223f3c22}
+#findColors span{font-size:13px;font-weight:450;margin-left:auto;white-space:nowrap}
+#finder #findColors button[aria-pressed=true]{background:#164737;border-color:#164737;color:#fff}
+#finder .find-note{font-size:12px;line-height:1.4;color:#557062;margin:6px 0 0}
+#finder .find-bottom{position:sticky;bottom:0;border-top:1px solid #dce2d9;background:#fffefa;padding:12px 20px max(12px,env(safe-area-inset-bottom))}
+#finder .find-bottom button{min-height:46px;padding-inline:16px}
+#finder #findMake{background:#164737;color:white;flex:1;max-width:330px;font-size:15px}
+@media(max-width:720px){
+ #finder{width:100%;max-height:100dvh;border-radius:16px}
+ #finder .find-head{padding:11px 15px 8px}
+ #finder h2{font-size:20px}
+ #finder .find-layout{display:block;padding:0 13px 4px}
+ #findScroll{height:clamp(210px,calc(100dvh - 392px),482px)}
+ #findColors{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;max-height:144px;padding:0}
+ #finder #findColors button{min-height:44px;padding:6px;font-size:13px;gap:4px}
+ #finder #findColors i{width:15px;height:15px;border-radius:4px}
+ #findColors span{font-size:12px}
+ #finder .find-tools strong{font-size:13px}
+ #finder .find-bottom{padding:9px 13px max(9px,env(safe-area-inset-bottom))}
+ #finder .find-note{margin-top:4px}
+ #finder .find-row{margin-bottom:4px}
+}
+@media(max-width:360px){
+ #findScroll{height:clamp(176px,calc(100dvh - 427px),310px)}
+ #findColors{grid-template-columns:1fr 1fr}
+ #finder .find-tools strong{font-size:12px}
+ #finder .find-tools button{min-width:32px}
+ #finder #findMake{padding-inline:7px;font-size:14px}
+}
+
+.upload-section .import-modes + #visit{margin-top:16px}
+@media(max-width:720px){
+ #findColors:has(button:nth-child(10)){max-height:123px}
+}
+@media(max-width:360px){
+ #findColors:has(button:nth-child(7)){max-height:123px}
+}

@@ -47,6 +47,7 @@ const PhotoChoice=(()=>{
     <button class="dialog-close" aria-label="${t('关闭','Close')}">×</button></div>
    <div class="prep-body">
     <div class="draft-controls">
+    ${settings.recrop?'<button id="reframe">'+t('← 重新框选原图','← Adjust crop')+'</button>':''}
     <div class="draft">
      <div class="draft-pair"><img id="draftPhoto" alt="${t('制图来源','Source photo')}"><span aria-hidden="true">→</span><canvas width="200" height="200" aria-label="${t('拼豆预览','Pattern preview')}"></canvas></div>
      <div class="draft-stats"><label for="draftAmount" id="previewName"></label>
@@ -250,6 +251,7 @@ const PhotoChoice=(()=>{
   };
   q('.dialog-close').onclick=()=>finish(null);
   dialog.oncancel=e=>{e.preventDefault();finish(null)};
+  if(q('#reframe'))q('#reframe').onclick=()=>finish({recrop:true});
   q('#direct').onclick=()=>finish({image:photo,cartoon,amount:+amount.value});
   q('#revert').onclick=()=>{prepare(image,false);refresh();body.scrollTop=0};
   function announce(message){
