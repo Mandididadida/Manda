@@ -93,3 +93,9 @@ body[data-phase="1"] .controls>.step>.section-heading{display:none}
 #myPace .session{margin:0}
 #myPace .session button.go{width:100%}
 #myPace .session small:empty{display:none}
+
+.budget-control{gap:5px;flex-wrap:wrap}
+#resetDefault{color:#135341;border-color:transparent;background:transparent;font-weight:600;padding:0 6px;font-size:12px}
+#resetDefault:disabled{color:#68786f;font-weight:400;cursor:default}
+#resetDefault:not(:disabled):hover{background:#e6eee3}
+#resetDefault[hidden]{display:none!important}

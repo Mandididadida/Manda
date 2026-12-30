@@ -39,7 +39,7 @@ async function build(rebuild){
   const access=BeadMembership.policy(Membership.isPro()),safe=BeadMembership.clamp(Membership.isPro(),{mode:state.mode,expanded:state.expanded,maxColors:$('colors').value});state.mode=safe.mode;state.expanded=safe.expanded;$('colors').max=access.colors;$('colors').value=safe.maxColors;
   if(rebuild){state.source=E.prepare(E.tone(state.raw.data,state.tone),state.raw.width,state.raw.height,false);if(state.chartGrid)Object.assign(state.source,{chartGrid:true,x0:0,y0:0,cropW:state.raw.width,cropH:state.raw.height});
    state.levels=E.levels(state.source,state.mode,state.expanded?20000:10000)}
-  if(state.newSample){$('amount').value=E.initialAmount(state.levels);state.newSample=false}
+  if(state.newSample){state.firstSample=true;$('amount').value=E.initialAmount(state.levels);state.newSample=false}
   if(state.restoreTotal){
    $('amount').value=E.amountForTotal(state.levels,state.restoreTotal);
    state.restoreTotal=null;
@@ -121,7 +121,7 @@ async function loadImage(url,name,withAI=false,previous=null,originalFile=null){
     c.getContext('2d').putImageData(new ImageData(GridImport.toPixels(g),g.cols,g.rows),0,0);
     const native=new Image();native.src=c.toDataURL();await native.decode();
     choice={image:native};
-   }else choice=pick||withAI?await PhotoChoice.open(styled,{withAI,recrop:pick,fitTime:planner.fitTime(),amount:state.pattern?+$('amount').value:16,mode:state.mode,cap:state.expanded?20000:10000,tone:state.tone,palette:BeadBrands.resolve($('brand').value).colors}):{image:styled};
+   }else choice=pick||withAI?await PhotoChoice.open(styled,{withAI,recrop:pick,fitTime:planner.fitTime(),amount:16,mode:state.mode,cap:state.expanded?20000:10000,tone:state.tone,palette:BeadBrands.resolve($('brand').value).colors}):{image:styled};
    if(!choice||token!==imageTask)return;
   }while(choice.recrop);
   let accepted=choice.image;
@@ -150,12 +150,12 @@ async function loadImage(url,name,withAI=false,previous=null,originalFile=null){
  }catch(e){if(token===imageTask)fileNotice(e.message||'图片读取失败，请重试。')}finally{if(url.startsWith('blob:'))URL.revokeObjectURL(url)}};
  image.onerror=()=>{if(token===imageTask)fileNotice('无法读取图片，请使用 JPG、PNG 或 WebP。');if(url.startsWith('blob:'))URL.revokeObjectURL(url)};image.src=url;
 }
-function file(f,withAI=false,previous=null){if(!f)return;if(!/^image\/(png|jpeg|webp)$/.test(f.type)){fileNotice('请选择 JPG、PNG 或 WebP 图片。');return}if(f.size>15*1024*1024){fileNotice('图片超过 15 MB，请压缩后重试。');return}loadImage(URL.createObjectURL(f),f.name,withAI,previous,f)}
+function file(f,withAI=false,previous=null){if(!f||!planner.valid())return;if(!/^image\/(png|jpeg|webp)$/.test(f.type)){fileNotice('请选择 JPG、PNG 或 WebP 图片。');return}if(f.size>15*1024*1024){fileNotice('图片超过 15 MB，请压缩后重试。');return}loadImage(URL.createObjectURL(f),f.name,withAI,previous,f)}
 $('file').onchange=e=>{file(e.target.files[0]);e.target.value=''};$('dropzone').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click()}};
 ['dragenter','dragover'].forEach(t=>$('dropzone').addEventListener(t,e=>{e.preventDefault();$('dropzone').classList.add('drag')}));$('dropzone').ondragleave=()=>$('dropzone').classList.remove('drag');$('dropzone').ondrop=e=>{e.preventDefault();$('dropzone').classList.remove('drag');file(e.dataTransfer.files[0])};
 // Inline the tiny bundled sample so file:// previews can safely read its pixels.
 const sampleImage='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABQklEQVR4nO3XvQ3CMBCG4WzEDNQsgMQc2YCGhpadaFgBNqCiDaKI5QT/5seXS95PuiqJ5XtMjFNVhBBCCCFK83mcG7uk51M8AADQBaivJ1PScyseu3kA1gzga1QM4LjfNb6aY7zFrbQ0gDhEO7nn7WBqCgDfeJsH6EcEwPXzdE14TIXGA2ApAPYkX5e6U/a13PKNtRoA30oDoBnAVfaHSg5ADA4A7QBDSwXA0NVNeRaAESdMAAAoBDBnqQZIOfMDoA1gyAdQTuP98QHQBNC8785qn/Vd/1UqgOuVKgoQWr1Qg7FK3QMAsOYBAAACAKH/9KkAQu85AFIAPpBSAC54ANYOENsYAdgygEjTpQFCJd0/ACUApHv8S+pBqL0Warh/z+I2OVcAiOzOqbt47j3SfZsAkLA7z1HSfZtsHoAQQgjRnS+13OubxwYxpgAAAABJRU5ErkJggg==';
-$('sample').onclick=()=>loadImage(sampleImage,'小猫示例');$('amount').oninput=()=>{planner.free();schedule(false)};$('colors').oninput=()=>{state.autoColor=false;$('colorValue').textContent=$('colors').value;schedule(false)};$('brand').oninput=()=>{manualBrand=$('brand').value;matchBrand();schedule(false)};
+$('sample').onclick=()=>planner.valid()&&loadImage(sampleImage,'小猫示例');$('amount').oninput=()=>{planner.free();schedule(false)};$('colors').oninput=()=>{state.autoColor=false;$('colorValue').textContent=$('colors').value;schedule(false)};$('brand').oninput=()=>{manualBrand=$('brand').value;matchBrand();schedule(false)};
 $('moreBeads').onclick=()=>{if(!Membership.isPro())return Membership.open();state.expanded=!state.expanded;$('moreBeads').textContent=state.expanded?'更少':'更多豆';$('moreBeads').setAttribute('aria-expanded',String(state.expanded));$('maxCount').textContent=state.expanded?'≤ 20,000':'≤ 10,000';if(state.source){state.levels=E.levels(state.source,state.mode,state.expanded?20000:10000);$('amount').value=E.amountForTotal(state.levels,state.pattern?state.pattern.total:0);schedule(false)}};
 $('autoColors').onclick=()=>{state.autoColor=true;schedule(false);$('autoColors').textContent='自动配色 · 已开启'};
 let demoSource;
@@ -226,8 +226,10 @@ const planner=(()=>{
  visit.id='visit';
  visit.innerHTML=`<div class="visit-heading"><strong></strong><button class="pace-link"></button></div>
    <div class="visit-chips"></div><div class="visit-inputs">
-   <label><span></span><input type="number" id="minutes" min="1" max="10080" value="120"></label>
-   <label><span></span><input type="number" id="reserve" min="0" max="10080" value="0"></label></div>
+   <label><span></span><input type="number" inputmode="numeric" enterkeyhint="next" id="visitHours" min="0" max="168" placeholder="0" value="2"></label>
+   <label><span></span><input type="number" inputmode="numeric" enterkeyhint="next" id="visitMins" min="0" max="59" placeholder="0" value="0"></label>
+   <input type="hidden" id="minutes" max="10080" value="120">
+   <label><span></span><input type="number" id="reserve" inputmode="numeric" enterkeyhint="done" min="0" max="10080" value="0"></label></div>
    <small role="status" id="visitHelp"></small>`;
  upload.prepend(visit);
  const chips=visit.querySelector('.visit-chips'),fields=visit.querySelector('.visit-inputs');
@@ -254,7 +256,25 @@ const planner=(()=>{
  let compare=null,failed=false,enabled=false,resumeFit=false;
  const en=()=>document.documentElement.lang==='en';
  const fmt=n=>Making.timeLabel(n,en());
- const limit=()=>Making.budget($('minutes').value,$('reserve').value);
+ const hh=$('visitHours'),mm=$('visitMins'),rr=$('reserve');
+ let custom=false,submitted=false;
+ function putTime(total){
+  hh.value=total==null?'':Math.floor(total/60);
+  mm.value=total==null?'':total%60;
+  $('minutes').value=total??'';
+ }
+ const whole=f=>f.validity.valid&&/^\d*$/.test(f.value);
+ function limit(){
+  if([hh,mm,rr].some(f=>!whole(f)))return null;
+  return Making.budget($('minutes').value,rr.value||0);
+ }
+ function valid(){
+  if(phase()&&document.body.classList.contains('recognizing')||!enabled||limit()!==null)return true;
+  submitted=true;visitText();
+  const total=+$('minutes').value;
+  const bad=[hh,mm,rr].find(f=>!whole(f))||(total>10080||!total?hh:rr);
+  bad.focus();return false;
+ }
  const hours=[0,60,120,180,-1];
  const phase=()=>!document.body.dataset.phase||document.body.dataset.phase==='0';
  function visitText(){
@@ -264,14 +284,19 @@ const planner=(()=>{
   [...chips.children].forEach((b,i)=>{
    const h=hours[i];
    b.textContent=h>0?fmt(h):h===0?tr('不限','No limit'):tr('自定','Custom');
-   b.setAttribute('aria-pressed',!enabled?h===0:h>0?h===+$('minutes').value:h<0&&!hours.slice(1,4).includes(+$('minutes').value));
+   b.setAttribute('aria-pressed',!enabled?h===0:custom?h<0:h===+$('minutes').value);
   });
-  fields.firstElementChild.firstElementChild.textContent=tr('店内总时长（分）','Visit (min)');
+  fields.children[0].firstElementChild.textContent=tr('小时','Hours');
+  fields.children[1].firstElementChild.textContent=tr('分钟','Minutes');
+  const waiting=!submitted&&!hh.value&&!mm.value&&!hh.validity.badInput&&!mm.validity.badInput;
   fields.lastElementChild.firstElementChild.textContent=tr('另预留（分）','Set aside (min)');
   $('visitHelp').textContent=!enabled?tr('先看这张图要拼多久，再决定买几小时。','Check the estimate before choosing a session.'):
-    limit()===null?tr('请输入 1 至 10080 的整数分钟，预留需小于总时长。','Use 1–10,080 whole minutes. Set aside less than the visit.'):
+    waiting?tr('填入总时长，小时或分钟可以留空。','Enter your visit length. You can leave hours or minutes blank.'):
+    limit()===null?(!whole(mm)?tr('分钟请填 0 到 59 的整数。','Enter 0–59 whole minutes.'):
+     !whole(hh)||+$('minutes').value>10080||!+$('minutes').value?tr('总时长至少 1 分钟，最多 168 小时。','Enter 1 minute to 168 hours.'):
+     tr('预留分钟请填非负整数，且小于总时长。','Set aside fewer whole minutes than the visit.')):
     tr('可用 '+limit()+' 分钟排豆及换色。取豆、休息和熨烫请另预留。',limit()+' min to place beads and change colors. Allow extra time for setup, breaks and ironing.');
-  $('visitHelp').classList.toggle('invalid',enabled&&limit()===null);
+  $('visitHelp').classList.toggle('invalid',enabled&&!waiting&&limit()===null);
   reference.textContent=tr('用上次的作品校准速度 ›','Set pace from a past pattern ›');
  }
  function locate(){
@@ -295,25 +320,41 @@ const planner=(()=>{
  for(const h of hours){
   const b=document.createElement('button');chips.append(b);
   b.onclick=()=>{
-   enabled=h!==0;
-   if(h>0)$('minutes').value=h;
+   enabled=h!==0;custom=h<0;submitted=false;
+   if(h>0)putTime(h);
+   if(!enabled&&limit()===null){putTime(120);rr.value=0}
    if(!enabled&&mode===1){mode=0;paint()}
-   if(h<0){$('minutes').value='';requestFit();$('minutes').focus();$('minutes').select();return}
+   if(h<0){putTime(null);requestFit();hh.focus();return}
    requestFit();
   }
  }
- for(const el of [$('minutes'),$('reserve')])el.oninput=()=>{enabled=true;requestFit()};
+ for(const [index,el] of [hh,mm,rr].entries()){
+  el.oninput=()=>{
+   enabled=true;submitted=false;if(el!==rr)custom=true;
+   $('minutes').value=+hh.value*60+ +mm.value;
+   requestFit();
+  };
+  el.onkeydown=e=>{
+   if(e.key==='Enter'){
+    e.preventDefault();
+    if(index<2)[mm,rr][index].focus();else if(valid())rr.blur();
+   }
+  };
+  el.onfocus=()=>el.select();
+ }
+ $('dropzone').addEventListener('click',e=>{if(!valid())e.preventDefault()},true);
  new MutationObserver(locate).observe(document.body,{attributes:true,attributeFilter:['data-phase']});
  function enter(i){
   mode=i;failed=false;enabled=i===1;
   maxed=i===1&&!state.chartGrid||i===2;
   paint();schedule(false);
  }
+ let initialLong=null,rememberInitial=false;
  function start(){
+  initialLong=null;state.firstSample=false;rememberInitial=!state.chartGrid;
   inventory.reset();compare=null;failed=false;resumeFit=false;
-  if(state.chartGrid){mode=enabled&&limit()!==null?1:0;maxed=false}
-  else if(enabled){mode=1;maxed=limit()!==null}
-  else if(mode===1)mode=0;
+  if(state.chartGrid&&limit()===null){enabled=false;putTime(120);rr.value=0;custom=false;submitted=false}
+  mode=enabled?1:0;maxed=enabled&&!state.chartGrid&&limit()!==null;
   paint();
  }
  function free(){maxed=false;failed=false}
@@ -358,6 +399,28 @@ const planner=(()=>{
  $('fitVisit').onclick=()=>{requestFit();maxed=enabled&&limit()!==null};
  const controls=document.querySelector('.budget-control');
  summary.after(controls,$('amount'),$('plans'));
+ const restoreSize=document.createElement('button');
+ restoreSize.id='resetDefault';restoreSize.type='button';restoreSize.hidden=true;
+ controls.firstElementChild.after(restoreSize);
+ function updateDefault(level){
+  restoreSize.hidden=state.chartGrid||!initialLong;
+  if(restoreSize.hidden)return;
+  restoreSize.textContent=tr('恢复默认','Restore default');
+  const target=state.levels.find(l=>l.long===initialLong);
+  const label=tr('恢复默认 · 首次推荐的主体尺寸','Restore default · First suggested design size');
+  restoreSize.title=target?label+' '+target.width+' × '+target.height:label;
+  restoreSize.setAttribute('aria-label',restoreSize.title);
+  restoreSize.disabled=level.long===initialLong;
+ }
+ restoreSize.onclick=()=>{
+  if(state.chartGrid||!initialLong)return;
+  const lookup=()=>state.levels.find(l=>l.long===initialLong);
+  if(!lookup()&&!state.expanded&&Membership.isPro()&&E.levels(state.source,state.mode,20000).some(l=>l.long===initialLong))$('moreBeads').click();
+  const target=lookup();
+  if(!target){$('limitNote').textContent=tr('当前包边或豆量上限无法容纳首次推荐尺寸。','The current border or bead limit cannot fit the initial size.');return}
+  if(mode===2&&!state.allowed.includes(target)){mode=0;paint()}
+  free();$('amount').max=100;$('amount').value=E.amountForTotal(state.levels,target.total);schedule(false);
+ };
  const adjust=document.createElement('div');adjust.className='detail-step';
  $('amount').before(adjust);
  for(const dir of [-1,1]){
@@ -427,6 +490,12 @@ const planner=(()=>{
   }
   maxed=false;
   return {level,pal,levels,chart,current(l){return E.generate(state.source,l,state.mode,budget(l),pal)},report(p){
+   // Record once after the first successful render, including any initial time fit.
+   if(rememberInitial){
+    initialLong=(mode===1||state.firstSample?level:E.levelAt(state.levels,16)).long;
+    rememberInitial=false;
+   }
+   updateDefault(level);
    message='';
    if(state.chartGrid&&mode!==2)message=level.long===Math.max(state.raw.width,state.raw.height)
      ?tr('保留原图格数。调整精细度会重新取样。','Original grid retained. Changing detail resamples it.')
@@ -440,7 +509,7 @@ const planner=(()=>{
  }
  window.addEventListener('resize',()=>{if(lastLang!==document.documentElement.lang){paint();if(state.raw)schedule(false)}});
  paint();
- return {choose,start,free,forecast,locate,fitTime:()=>enabled&&limit()!==null,pace(){failed=false;visitText();if(state.pattern){forecast();if(document.body.dataset.phase==='1')schedule(false)}},
- snapshot(){return {stockVersion:1,mode,minutes:number('minutes'),reserve:limit()===null?0:+$('reserve').value,boards:number('boards'),compare}},
- restore(v){inventory.reset();resumeFit=false;mode=v?.mode||0;enabled=mode===1;compare=v?.compare||null;failed=false;$('reserve').value=v?.reserve||0;$('minutes').value=v?.minutes||120;$('boards').value=v?.boards||1;$('amount').max=100;maxed=false;paint()}};
+ return {choose,start,free,forecast,locate,valid,fitTime:()=>enabled&&limit()!==null,pace(){failed=false;visitText();if(state.pattern){forecast();if(document.body.dataset.phase==='1')schedule(false)}},
+ snapshot(){return {initialLong,stockVersion:1,mode,minutes:limit()===null?120:number('minutes'),reserve:limit()===null?0:+$('reserve').value,boards:number('boards'),compare}},
+ restore(v){rememberInitial=false;initialLong=Number.isInteger(v?.initialLong)?v.initialLong:null;inventory.reset();resumeFit=false;mode=v?.mode||0;enabled=mode===1;compare=v?.compare||null;failed=false;$('reserve').value=v?.reserve||0;putTime(v?.minutes||120);custom=!hours.includes(+$('minutes').value);submitted=false;$('boards').value=v?.boards||1;$('amount').max=100;maxed=false;paint()}};
 })();

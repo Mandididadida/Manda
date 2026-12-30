@@ -39,6 +39,7 @@ const ChartCrop=(()=>{
  $('fromPhoto').onclick=()=>{kind='photo';sync()};
  $('fromGrid').onclick=()=>{kind='chart';sync()};
  sample.onclick=async()=>{
+  if(!planner.valid())return;
   try{
    const res=await fetch('chart-example.png');
    if(!res.ok)throw Error();

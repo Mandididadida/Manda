@@ -44,12 +44,12 @@ const StudioSession=(()=>{
   };
   return reset;
  }
- function calibration(parent,minutes='',count='',session=false){
+ function calibration(parent){
   const box=document.createElement('section');box.className='session';
   box.innerHTML='<strong></strong><p></p><input type="number" min="1"><input type="number" min="0.01" step="any"><button class="go"></button><button></button><small role="status"></small>';
   parent.append(box);
   const [n,m]=box.querySelectorAll('input'),[save,reset]=box.querySelectorAll('button'),status=box.lastChild;
-  m.value=minutes;n.value=count;
+
   const pick=document.createElement('select');n.before(pick);
   const refill=()=>{
    pick.replaceChildren(new Option(tr('从已存图纸读取颗数','Use a saved bead count'),''));
@@ -58,10 +58,9 @@ const StudioSession=(()=>{
    pick.setAttribute('aria-label',pick.options[0].text);
   };
   function fill(count){n.value=count;m.value='';status.textContent='';m.focus()}
-  const resetScan=session?()=>{}:chartReader(pick,fill);
+  const resetScan=chartReader(pick,fill);
   pick.onchange=()=>{if(pick.value){fill(pick.value);resetScan()}pick.value=''};
-  pick.hidden=session;
-  if(!session)window.addEventListener('librarychange',refill);
+  window.addEventListener('librarychange',refill);
   parent.closest('dialog')?.addEventListener('close',()=>window.removeEventListener('librarychange',refill),{once:true});
   const fields=document.createElement('div');fields.className='pace-fields';n.before(fields);
   const labels=[n,m].map(input=>{
@@ -90,57 +89,114 @@ const StudioSession=(()=>{
   profileRefresh=calibration(document.querySelector('.profile-menu').parentNode);
   new MutationObserver(()=>{profileRefresh();time();planner.locate()}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})
  }
- const sessions=new Map();
- function attach(d,key,p,frame){
-  const timer=document.createElement('div');timer.className='session';d.querySelector('.guide-extras').prepend(timer);
-  const clockKey='clock:'+key;
-  let saved;
-  try{saved=JSON.parse(localStorage.getItem(clockKey))}catch{}
-  const session=sessions.get(key)||{
-   watch:M.clock(Date.now,typeof saved==='number'?saved:saved?.elapsed),
-   previous:new Set(saved?.previous||[]),estimate:saved?.estimate||M.timing(p,speed())
-  };
-  const watch=session.watch;
-  let ended=false;
-  const storeClock=()=>{
-   if(ended||!watch.elapsed())return;
-   try{localStorage.setItem(clockKey,JSON.stringify({elapsed:watch.elapsed(),previous:[...session.previous],estimate:session.estimate}))}catch{}
-  };
-  function start(){
-   session.previous=new Set(frame(null)[6]);session.estimate=M.timing(p,speed());
-   sessions.set(key,session);watch.resume();render();
+ function attach(d,patternKey,p,frame){
+  const marks=frame(null)[6],timer=document.createElement('div'),review=document.createElement('div');
+  timer.className='session';timer.id='sessionTimer';review.id='sessionReview';
+  d.querySelector('.guide-extras').prepend(timer,review);
+  const clockKey='clock:'+patternKey,choiceKey='pace-choice:'+patternKey;
+  function read(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}}
+  const saved=read(clockKey);
+  let session=saved?.version===2?SessionGuide.ledger(p,marks,saved):null;
+  let decision=read(choiceKey),ended=null,tick,hidden=false,skip=false,legacy=saved&&!session;
+  if(session)decision=null;
+  const complete=()=>marks.size===p.total;
+  function persist(){
+   try{
+    if(session)localStorage.setItem(clockKey,JSON.stringify(session.snapshot()));
+    else if(!legacy)localStorage.removeItem(clockKey);
+   }catch{d.querySelector('#saveNote').textContent=tr('无法保存计时','Timer could not be saved')}
   }
-  window.addEventListener('pagehide',storeClock);
-  let tick,hidden=false;
-  function render(){
-   clearInterval(tick);timer.replaceChildren();
-   const btn=(text,fn)=>{const b=document.createElement('button');b.textContent=text;b.onclick=fn;timer.append(b)};
-   if(!watch.running()&&!watch.elapsed()){
-    timer.append(tr('要记录实际用时吗？','Track this session?'),' ');
-    btn(tr('开始正计时','Start stopwatch'),start);
-    btn(tr('暂不记录','Not now'),()=>{timer.replaceChildren();btn(tr('开始正计时','Start stopwatch'),start)});return
+  function pause(){if(session){session.watch.pause();persist();render()}}
+  function start(){
+   legacy=false;hidden=false;ended=null;skip=false;decision=null;
+   session=SessionGuide.ledger(p,marks);session.watch.resume();persist();render();
+  }
+  function button(parent,name,fn,cls=''){
+   const el=document.createElement('button');el.className=cls;el.textContent=name;el.onclick=fn;parent.append(el);return el
+  }
+  function line(parent,text,tag='p'){const el=document.createElement(tag);el.textContent=text;parent.append(el);return el}
+  function confirm(value,type){
+   const previous=read(choiceKey);
+   if(decision||previous&&(!ended||previous.id===ended.id||type!=='measured')){decision=previous||decision;render();return}
+   const choice={type,speed:value,id:ended?.id||'untimed'};
+   try{
+    localStorage.setItem(choiceKey,JSON.stringify(choice));
+    if(type!=='same'&&type!=='skip')localStorage.setItem(key,String(value));
+   }catch{
+    try{if(previous)localStorage.setItem(choiceKey,JSON.stringify(previous));else localStorage.removeItem(choiceKey)}catch{}
+    line(review,tr('保存失败，请检查浏览器空间。','Could not save. Check browser storage.'));return
    }
-   const label=document.createElement('strong');timer.append(label);
-   const show=()=>label.textContent=M.duration(watch.elapsed());
-   label.hidden=hidden;if(!hidden){show();if(watch.running())tick=setInterval(show,500)}
-   btn(watch.running()?tr('暂停','Pause'):tr('继续','Resume'),()=>{watch.running()?watch.pause():watch.resume();storeClock();render()});
+   decision=choice;
+   if(type!=='same'&&type!=='skip'){
+    personal=value;profileRefresh();time();planner.pace();
+   }
+   render();
+  }
+  function result(){
+   review.replaceChildren();
+   if(session||(!ended&&!complete()))return;
+   review.className='session';
+   if(ended){
+    line(review,tr('计时内新增 ','Timed beads · ')+ended.count+tr(' 颗 · ',' · ')+M.duration(ended.elapsed),'strong');
+    line(review,tr('计入 '+ended.colors+' 色，扣除换色 '+ended.deduct/1000+' 秒。净排豆 ',ended.colors+(ended.colors===1?' color. Deducted ':' colors. Deducted ')+ended.deduct/1000+' s for changes. Active ')+M.duration(ended.net));
+   }
+   if(ended&&!ended.speed)line(review,tr('没有有效颗数或净用时，未更新速度。','No timed beads or active time. Pace unchanged.'));
+   if(!decision&&(!ended?.speed||skip))decision=read(choiceKey);
+   if(ended&&decision&&decision.id!==ended.id){
+    if(skip)line(review,tr('已跳过，速度不变。','Skipped. Pace unchanged.'));
+    return
+   }
+   if(decision){
+    line(review,decision.type==='skip'?tr('已跳过，速度不变。','Skipped. Pace unchanged.'):decision.type==='same'?tr('已记录，速度不变。','Noted. Pace unchanged.'):tr('已确认速度 ','Saved pace · ')+Number(decision.speed.toFixed(2))+tr(' 颗/分',' beads/min'));
+    return
+   }
+   if(ended?.speed&&!skip){
+    line(review,tr('核对本次计时结果。仅保存后更新个人速度。','Check the timed result. Your pace changes only if you save.'));
+    line(review,Number(ended.speed.toFixed(2))+tr(' 颗/分',' beads/min'),'strong');
+    button(review,tr('保存个人速度','Save pace'),()=>confirm(ended.speed,'measured'),'go');
+    button(review,tr('跳过','Skip'),()=>{skip=true;result()});return
+   }
+   if(!complete()){if(skip&&ended)line(review,tr('已跳过，速度不变。','Skipped. Pace unchanged.'));return}
+   line(review,tr('这次比预计拼得怎么样？','How did the estimate compare?'),'strong');
+   line(review,tr('选快或慢会将个人速度上调或下调 5%。可跳过。','Faster or slower adjusts your pace by 5%. You can skip.'));
+   for(const [n,zh,en] of [[1,'比预计快一点','A bit faster'],[0,'差不多','About right'],[-1,'比预计慢一点','A bit slower']]){
+    button(review,tr(zh,en),()=>confirm(SessionGuide.adjust(speed(),n),n?'adjusted':'same'),'pace-vote')
+   }
+   button(review,tr('跳过','Skip'),()=>confirm(speed(),'skip'));
+  }
+  function render(){
+   clearInterval(tick);timer.replaceChildren();result();
+   const btn=(name,fn)=>button(timer,name,fn);
+   if(!session){
+    if(legacy)line(timer,tr('旧计时缺少逐格记录，仅保留用时 ','Earlier timer has no mark history · ')+M.duration(saved.elapsed||+saved||0));
+    if(!complete()&&!ended){
+     if(!skip)timer.append(tr('要记录实际用时吗？','Track this session?'));
+     btn(tr('开始正计时','Start stopwatch'),start);
+     if(!skip)btn(tr('暂不记录','Not now'),()=>{skip=true;render()});
+    }else if(!complete())btn(tr('重新计时','New session'),start);
+    return
+   }
+   const watch=session.watch,label=line(timer,'','strong');
+   const show=()=>{label.textContent=M.duration(watch.elapsed())+' · '+session.size()+tr(' 颗',' beads')};
+   label.hidden=hidden;show();if(watch.running()&&!hidden)tick=setInterval(show,500);
+   btn(watch.running()?tr('暂停','Pause'):tr('继续','Resume'),()=>{watch.running()?watch.pause():watch.resume();persist();render()});
    btn(hidden?tr('显示','Show'):tr('隐藏','Hide'),()=>{hidden=!hidden;render()});
    btn(tr('结束计时','Finish'),()=>{
-    watch.pause();ended=true;clearInterval(tick);sessions.delete(key);timer.replaceChildren();
-    try{localStorage.removeItem(clockKey)}catch{}
-    timer.append(tr('整图预计 ','Full pattern estimate ')+M.timeLabel(session.estimate.work,document.documentElement.lang==='en')+tr(' · 实际记录 ',' · Recorded ')+M.duration(watch.elapsed()));
-    const added=[...frame(null)[6]].filter(i=>!session.previous.has(i));
-    const placed=added.length,colors=new Set(added.map(i=>p.cells[i])).size;
-    const net=Math.max(0,watch.elapsed()/60000-Math.max(0,colors-1)*.5);
-    calibration(timer,net>0?net.toFixed(2):'',placed||'',true);
-    timer.querySelector('p').textContent=tr('请核对本次颗数和净排豆分钟数。按本次新增标记估算，并扣除预计换色时间。仅点保存才更新速度。','Check beads placed and active minutes. We used newly marked cells and deducted estimated color changes. Only Save pace updates your speed.');
-    btn(tr('重新计时','New session'),()=>{cleanup();timer.remove();smart.remove();attach(d,key,p,frame)})
-   })
+    watch.pause();ended=session.result();session=null;persist();render();
+   });
+   line(timer,tr('只计运行时新增且保留的标记。休息时可暂停，让眼睛也歇一会儿。','Only new marks kept while timing count. Pause for a break and rest your eyes.'),'small');
   }
+  d.recordMarks=(ids,on,undo)=>{
+   if(ended&&undo&&!decision)ended=null;
+   const delta=session?.record(ids,on,undo)||{};
+   persist();render();return delta
+  };
+  window.addEventListener('pagehide',pause);
   render();
+
   const smart=document.createElement('details');smart.className='session';
   smart.innerHTML='<summary></summary><p></p><button></button><button disabled></button><button disabled></button><small role="status"></small>';
-  timer.after(smart);
+  review.after(smart);
   smart.firstChild.textContent=tr('普通板 · 可选智能板','Regular board · Optional smart board');
   smart.querySelector('p').textContent=tr('仅酷猫蓝牙协议，未实机验证。发送会替换板上显示，仅点亮当前拼板所选色的未完成位置。','Kumao BLE only, hardware untested. Sending replaces the display with unfinished positions of the selected color on this board.');
   const [connect,send,clear]=smart.querySelectorAll('button'),msg=smart.lastChild;
@@ -189,7 +245,7 @@ const StudioSession=(()=>{
   }
   send.onclick=()=>transmit(false);clear.onclick=()=>transmit(true);
   function cleanup(){
-   closed=true;clearInterval(tick);watch.pause();storeClock();window.removeEventListener('pagehide',storeClock);
+   closed=true;clearInterval(tick);session?.watch.pause();persist();window.removeEventListener('pagehide',pause);
    d.removeEventListener('close',cleanup);disconnect();
   }
   d.addEventListener('close',cleanup,{once:true});

@@ -15,6 +15,7 @@
  const buttons=targets.map((sel,i)=>{
   const b=document.createElement('button');b.innerHTML='<i></i><span></span>';rail.append(b);
   b.onclick=()=>{
+   if(i>active&&!planner.valid())return;
    if(i===3){makeNow.click();return}
    render(i);document.querySelector(sel).scrollIntoView({block:'start'});
   };return b

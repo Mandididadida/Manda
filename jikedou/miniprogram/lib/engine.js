@@ -254,26 +254,10 @@ function pegGrid(ctx,W,H,x,y,s,d=1,showPegs=true){
  }
  ctx.restore();
 }
-// A single upright, filled five-point star, 82% of the cell width.
-// Canvas coordinates keep the same shape across devices and fonts.
-const focusStar=[
- [.50,.11],[.62,.38],[.91,.41],[.69,.60],[.75,.89],
- [.50,.74],[.25,.89],[.31,.60],[.09,.41],[.38,.38]
-];
 function focusCell(ctx,x,y,s,active,done){
- const pending=active&&!done,gap=Math.min(1.2,s*.04);
- ctx.fillStyle=pending?'#00685C':'#e1e6e0';
+ const gap=Math.min(1.2,s*.04);
+ ctx.fillStyle=active&&!done?'#0c6459':'#d8e1de';
  ctx.fillRect(x+gap,y+gap,s-2*gap,s-2*gap);
- if(!pending)return;
- ctx.fillStyle='#ffffff';
- ctx.beginPath();
- ctx.moveTo(x+s*focusStar[0][0],y+s*focusStar[0][1]);
- for(let i=1;i<focusStar.length;i++){
-  const point=focusStar[i];
-  ctx.lineTo(x+s*point[0],y+s*point[1]);
- }
- ctx.closePath();
- ctx.fill();
 }
 function draw(ctx,p,width,height,options){
  const o=options||{},base=Math.min((width-36)/p.width,(height-36)/p.height),z=o.zoom||1,s=base*z,ox=(width-p.width*base)/2*z+(o.panX||0),oy=(height-p.height*base)/2*z+(o.panY||0);

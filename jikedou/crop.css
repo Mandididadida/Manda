@@ -1,4 +1,8 @@
-.intro > div[hidden],#cropper [hidden],.upload-section [hidden],.photo-tips[hidden]{display:none!important}
+#visit .visit-inputs{gap:8px;display:grid;grid-template-columns:1fr 1fr 1.35fr}
+#visit .visit-inputs label{min-width:0;line-height:1.35;display:block}
+#visit .visit-inputs span{display:block}
+#visit .visit-inputs input[type=number]{min-height:44px;padding:7px;font:16px system-ui}
+.intro > div[hidden],#visit .visit-inputs[hidden],#cropper [hidden],.upload-section [hidden],.photo-tips[hidden]{display:none!important}
 .import-modes{display:flex;gap:4px;padding:4px;border-radius:14px;background:#e9eee4}
 .import-modes button,#cropper .import-modes button{flex:1;min-height:42px;font-weight:600;font-size:14px;border:0;background:transparent;color:#406052;padding:6px 3px;border-radius:11px}
 .import-modes button[aria-pressed=true],#cropper .import-modes button[aria-pressed=true]{background:#fffefa;color:#123e32;box-shadow:0 1px 4px #183c3021}
@@ -61,7 +65,7 @@ body:has(#cropper[open]){overflow:hidden}
  #cropper .cr-tools button{min-width:34px}
  #cropper .cr-layout{padding-inline:10px}
  #cropper .cr-head{padding-inline:10px}
-
+ #visit .visit-inputs span{font-size:12px}
  .import-modes button{font-size:13px}
 }
 body.recognizing[data-phase="0"] :is(#visit,#flow),#findByCode[hidden],body:not([data-phase="2"]) #findByCode{display:none!important}
