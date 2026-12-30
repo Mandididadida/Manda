@@ -3,7 +3,7 @@ const words={
  '只有两小时，':'In two hours,','能拼完这张图吗':'what can I make','？':'?',
  '选照片制图，或导入现成图纸。先框选想拼的部分，再看需要多少豆和时间。':'Start with a photo or an existing chart. Frame what you want to make, then check beads and time.',
  '调整精细度与用时':'Plan detail and time','预计排豆及换色':'Placement & color changes',
- "制图":"Create","估算":"Estimate","辅助拼豆":"Guide","先选一张照片，或打开已存图纸。":"Choose a photo or open a saved pattern first.","先检查图纸和包边，再开始辅助拼豆。":"Review your pattern and border before starting the guide.",
+ "制图":"Create","估算":"Estimate","去拼":"Guide","先选一张照片，或打开已存图纸。":"Choose a photo or open a saved pattern first.","先检查图纸和包边，再开始拼豆。":"Review your pattern and border before starting the guide.",
  "默认 MARD 221；其他也采用 MARD 参考配色。":"MARD 221 is the default, including for Other.",
  "请选择 JPG、PNG 或 WebP 图片。":"Choose a JPG, PNG or WebP image.",
  "图片超过 15 MB，请压缩后重试。":"Choose an image up to 15 MB.",

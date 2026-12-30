@@ -3,7 +3,7 @@ const header=document.querySelector('body>header'),home=document.querySelector('
 const nav=document.createElement('nav');nav.className='studio-nav';
 const icons=['M3 11 12 3l9 8v10h-6v-7H9v7H3Z','M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z','M17 7a5 5 0 1 1-10 0 5 5 0 1 1 10 0M3 22a9 8 0 0 1 18 0'];
 icons.splice(1,0,'M12 3a9 9 0 1 1 0 18 9 9 0 1 1 0-18M12 7v5l4 2');
-nav.innerHTML=['制图','估算','辅助拼豆','我的'].map((label,i)=>'<button><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[i]+'"/></svg><span>'+label+'</span></button>').join('');
+nav.innerHTML=['制图','估算','去拼','我的'].map((label,i)=>'<button><svg aria-hidden="true" viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[i]+'"/></svg><span>'+label+'</span></button>').join('');
 header.querySelector('.logo').after(nav);
 function panel(html){const el=document.createElement('section');el.className='studio-panel';el.hidden=true;el.innerHTML=html;home.after(el);return el}
 const library=panel('<div class="lib-title"><h1>我的图纸</h1><button class="new-chart">＋ 新建图纸</button></div><p>本机保存最近 12 张图纸，清除浏览器数据后无法恢复。</p><input id="searchPatterns" type="search" placeholder="搜索名称、品牌或尺寸"><div class="filters"><button>全部</button><button>制作中</button><button>已完成</button></div><div class="library-grid"></div>');
@@ -64,7 +64,7 @@ new MutationObserver(syncNav).observe(document.body,{attributes:true,attributeFi
  if(+document.body.dataset.phase===2)return phases[3].click();
  if(+document.body.dataset.phase===0)phases[1].click();
  phases[2].click();
- const note=document.createElement('p');note.textContent='先检查图纸和包边，再开始辅助拼豆。';
+ const note=document.createElement('p');note.textContent='先检查图纸和包边，再开始拼豆。';
  document.querySelector('#makeNow').before(note);setTimeout(()=>note.remove(),4000);
 });
 header.querySelector('.logo').onclick=e=>{e.preventDefault();show(0)};
